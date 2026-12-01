@@ -1,0 +1,44 @@
+# Files that must NOT go into the public GitHub repository.
+# Only the website itself (HTML, CSS, JS, images, fonts, data) should be committed.
+
+# Private working notes
+SOURCES_NOTES.md
+README.md
+images/README.txt
+*.notes.md
+notes/
+drafts/
+
+# Training data: kept private while the Case Study training log is hidden.
+# Remove this line when the training log is turned back on (see the TRAINING LOG comment in case-study.html).
+data/
+
+# Design preview / checking tool (only for working on the site locally)
+_preview/
+
+# Editor and tool settings (contain local computer paths and the computer's username)
+.claude/
+.vscode/
+.idea/
+
+# Secrets: environment files, keys, credentials
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+*secret*
+*token*
+
+# System and temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+*~

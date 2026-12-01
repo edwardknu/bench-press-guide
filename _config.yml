@@ -1,0 +1,5 @@
+# GitHub Pages settings. Keeps working files off the live website.
+# (Folders starting with "_", like _preview, are already left out automatically.)
+exclude:
+  - SOURCES_NOTES.md
+  - README.md

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case Study · Bench Press Scientific Guide</title>
+  <meta name="description" content="My attempt to raise my bench press from 70 kg to 85 kg using the methods on this site, including my log and an injury setback.">
+  <!-- Social preview. Replace SITE-URL with the real site address once it is published (see README.md). -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Case Study · Bench Press Scientific Guide">
+  <meta property="og:description" content="My attempt to raise my bench press from 70 kg to 85 kg using the methods on this site, including my log and an injury setback.">
+  <meta property="og:image" content="https://SITE-URL/images/hero-barbell.webp">
+  <meta property="og:image:alt" content="A black and white photo of a loaded barbell resting on a gym floor.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f4f4">
+  <!-- Applies a saved dark-mode choice before the page draws (see js/theme.js). -->
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+  <link rel="icon" href="data:,">
+  <!-- Heading font (Archivo), stored in fonts/. The extra-bold wide style is used by the site name and page title. -->
+  <link rel="preload" href="fonts/archivo-extrabold-expanded.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=15">
+  <script src="js/theme.js?v=15" defer></script>
+  <script src="js/enlarge.js?v=15" defer></script>
+  <!-- Training log hidden for now, so its script isn't loaded:
+  <script src="js/case-study.js?v=15" defer></script> -->
+</head>
+<body id="top" data-section="case">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="plates" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">Bench Press Scientific Guide</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a class="nav-home" href="index.html">Home</a></li>
+          <li><a class="nav-science" href="science.html">The Science</a></li>
+          <li><a class="nav-bench" href="bench-press.html">Bench Press</a></li>
+          <li><a class="nav-case" href="case-study.html" aria-current="page">Case Study</a></li>
+          <li><a class="nav-sources" href="sources.html">Sources</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode" hidden>
+        <span class="theme-label">Dark</span>
+        <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <span class="sec-num">3</span>
+        <h1>Case Study</h1>
+        <p class="lede">This case study follows my own effort to use the science on this site to improve my bench press. It covers my goal, how I planned my training, my progress, and an unexpected injury that changed my plans.</p>
+      </header>
+      <div class="layout">
+        <nav class="toc" aria-label="On this page">
+          <p class="toc-title mono">On this page</p>
+          <ul>
+            <li><a href="#goal-and-timeline">Goal and timeline</a></li>
+            <li><a href="#wrist-injury">Wrist injury</a></li>
+            <!-- <li><a href="#training-log">Training log</a></li>  (hidden for now, see TRAINING LOG below) -->
+            <li><a href="#final-1rm-attempt">Final 1RM attempt</a></li>
+          </ul>
+        </nav>
+        <article class="article">
+        <section id="goal-and-timeline" aria-labelledby="goal-and-timeline-h">
+          <h2 id="goal-and-timeline-h">Goal and timeline</h2>
+          <p>My goal was to increase my bench press one-rep max (1RM) from 70 kg to 85 kg between September 18 and December 18, 2026. I tested my initial 1RM with a spotter, then estimated it every two weeks using the Epley formula, which estimates your 1RM from a set of 10 reps or fewer. I planned to bench twice a week during the football season, and three times per week after it ended (around November 10).</p>
+          <figure class="fig">
+            <!-- Built diagram (inline SVG). A fixed copy of the timeline as of 1 Dec 2026. When the training log is turned
+                 back on, js/case-study.js redraws it from the CSV files in data/. -->
+            <div class="diagram" id="timeline" data-alt="Timeline from September 18 to December 18 showing the baseline test, three 1RM checks, a shaded injury period from November 9, and the planned final test.">
+              <svg class="dg dg-narrow" viewBox="0 0 320 416.7" role="img" aria-label="Timeline from September 18 to December 18 showing the baseline test, three 1RM checks, a shaded injury period from November 9, and the planned final test.">
+              <rect x="18" y="206.4" width="290" height="81.4" class="fill-2" fill="#e5e7e8"/>
+              <line x1="28" y1="14" x2="28" y2="287.8" class="line-ink" fill="none" stroke="#16181b" stroke-width="3"/>
+              <line x1="28" y1="287.8" x2="28" y2="350.7" class="line dash" fill="none" stroke="#16181b" stroke-width="1.5" stroke-dasharray="6 5"/>
+              <line x1="36" y1="14" x2="46" y2="14" class="line" fill="none" stroke="#16181b" stroke-width="1.5"/>
+              <text x="52" y="22" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">18 Sep</text>
+              <text x="52" y="41" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Baseline 1RM</text>
+              <text x="52" y="60" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif">test (70 kg)</text>
+              <circle cx="28" cy="14" r="7" class="pt-filled" fill="#16181b" stroke="#f3f4f4" stroke-width="1.5"/>
+              <line x1="36" y1="65.8" x2="46" y2="82" class="line" fill="none" stroke="#16181b" stroke-width="1.5"/>
+              <text x="52" y="88" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">2 Oct</text>
+              <text x="52" y="107" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1RM check</text>
+              <circle cx="28" cy="65.8" r="6" class="pt-hollow" fill="#f3f4f4" stroke="#16181b" stroke-width="2"/>
+              <line x1="36" y1="117.6" x2="46" y2="129" class="line" fill="none" stroke="#16181b" stroke-width="1.5"/>
+              <text x="52" y="135" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">16 Oct</text>
+              <text x="52" y="154" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1RM check</text>
+              <circle cx="28" cy="117.6" r="6" class="pt-hollow" fill="#f3f4f4" stroke="#16181b" stroke-width="2"/>
+              <line x1="36" y1="191.6" x2="46" y2="191.6" class="line" fill="none" stroke="#16181b" stroke-width="1.5"/>
+              <text x="52" y="197.6" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">5 Nov</text>
+              <text x="52" y="216.6" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1RM check</text>
+              <circle cx="28" cy="191.6" r="6" class="pt-hollow" fill="#f3f4f4" stroke="#16181b" stroke-width="2"/>
+              <line x1="36" y1="206.4" x2="46" y2="238.6" class="line" fill="none" stroke="#16181b" stroke-width="1.5"/>
+              <text x="52" y="244.6" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">9 Nov</text>
+              <text x="52" y="263.6" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wrist injury,</text>
+              <text x="52" y="282.6" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif">no bench press</text>
+              <circle cx="28" cy="206.4" r="7" class="fill-red" fill="#c4312a"/>
+              <line x1="36" y1="350.7" x2="46" y2="350.7" class="line" fill="none" stroke="#16181b" stroke-width="1.5"/>
+              <text x="52" y="356.7" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">18 Dec</text>
+              <text x="52" y="375.7" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Final 1RM test</text>
+              <text x="52" y="394.7" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif">(planned)</text>
+              <circle cx="28" cy="350.7" r="7" class="pt-filled" fill="#16181b" stroke="#f3f4f4" stroke-width="1.5"/>
+              </svg>
+              <svg class="dg dg-wide" viewBox="0 0 640 182" role="img" aria-label="Timeline from September 18 to December 18 showing the baseline test, three 1RM checks, a shaded injury period from November 9, and the planned final test.">
+              <rect x="359.4" y="4" width="133.5" height="88" class="fill-2" fill="#e5e7e8"/>
+              <line x1="44" y1="84" x2="492.9" y2="84" class="line-ink" fill="none" stroke="#16181b" stroke-width="3"/>
+              <line x1="492.9" y1="84" x2="596" y2="84" class="line dash" fill="none" stroke="#16181b" stroke-width="1.5" stroke-dasharray="6 5"/>
+              <text x="36" y="26" text-anchor="start" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">18 Sep</text>
+              <text x="36" y="45" text-anchor="start" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Baseline 1RM</text>
+              <text x="36" y="64" text-anchor="start" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif">test (70 kg)</text>
+              <circle cx="44" cy="84" r="7" class="pt-filled" fill="#16181b" stroke="#f3f4f4" stroke-width="1.5"/>
+              <text x="128.9" y="114" text-anchor="middle" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">2 Oct</text>
+              <text x="128.9" y="133" text-anchor="middle" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1RM check</text>
+              <circle cx="128.9" cy="84" r="6" class="pt-hollow" fill="#f3f4f4" stroke="#16181b" stroke-width="2"/>
+              <text x="213.8" y="45" text-anchor="middle" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">16 Oct</text>
+              <text x="213.8" y="64" text-anchor="middle" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1RM check</text>
+              <circle cx="213.8" cy="84" r="6" class="pt-hollow" fill="#f3f4f4" stroke="#16181b" stroke-width="2"/>
+              <text x="335.2" y="114" text-anchor="middle" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">5 Nov</text>
+              <text x="335.2" y="133" text-anchor="middle" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1RM check</text>
+              <circle cx="335.2" cy="84" r="6" class="pt-hollow" fill="#f3f4f4" stroke="#16181b" stroke-width="2"/>
+              <text x="426.2" y="22" text-anchor="middle" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">9 Nov</text>
+              <text x="426.2" y="41" text-anchor="middle" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wrist injury,</text>
+              <text x="426.2" y="60" text-anchor="middle" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">no bench press</text>
+              <circle cx="359.4" cy="84" r="7" class="fill-red" fill="#c4312a"/>
+              <text x="604" y="114" text-anchor="end" class="mono m" fill="#575d65" font-size="16" font-family="Menlo, Consolas, monospace">18 Dec</text>
+              <text x="604" y="133" text-anchor="end" class="sb" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Final 1RM test</text>
+              <text x="604" y="152" text-anchor="end" fill="#16181b" font-size="16" font-family="Arial, Helvetica, sans-serif">(planned)</text>
+              <circle cx="596" cy="84" r="7" class="pt-filled" fill="#16181b" stroke="#f3f4f4" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <figcaption><span class="fig-no">Fig. 1</span>My project timeline, from my baseline test to my planned final test. Diagram created for this site.</figcaption>
+          </figure>
+          <h3 id="research-changed-training">How the research changed my training</h3>
+          <p>After researching the topics found in this guide, I changed how I trained. I started doing fewer reps with heavier weights, since heavy sets build the most strength <a class="cite" href="sources.html#schoenfeld-strength">(Schoenfeld et al., "Strength")</a>. I rested longer between sets <a class="cite" href="sources.html#schoenfeld-longer">(Schoenfeld et al., "Longer")</a>. I measured RPE and RIR on every exercise and used them to plan my sets in the future <a class="cite" href="sources.html#helms">(Helms et al.)</a>. I also started warming up properly before my working sets.</p>
+        </section>
+        <section id="wrist-injury" aria-labelledby="wrist-injury-h">
+          <h2 id="wrist-injury-h">Wrist injury</h2>
+          <p>Around early November, I fell during a football tournament and landed on my wrist. As of December 1, I still haven't been able to bench press since then, so I haven't been able to estimate my 1RM since my injury. Before the injury, my best set was 70 kg for 5 reps at RPE 8.</p>
+          <h3 id="returning-to-benching">Returning to benching</h3>
+          <p>This section will be added when I return to benching.</p>
+        </section>
+        <!-- TRAINING LOG: hidden until after the final test. To turn it back on:
+             1. delete the <template id="training-log-hidden"> line and its closing </template> line below,
+             2. delete the "training-log-later" section under it,
+             3. un-comment the "Training log" link in "On this page" and the js/case-study.js script line in <head>,
+             4. remove "data/" from .gitignore so the CSV files are published. -->
+        <template id="training-log-hidden">
+        <section id="training-log" aria-labelledby="training-log-h">
+          <h2 id="training-log-h">Training log</h2>
+          <figure class="fig">
+            <!-- Built graph (inline SVG), drawn by js/case-study.js from data/1rm-checks.csv. -->
+            <div class="diagram" id="rm-graph" data-loading data-alt="Line chart of my bench press 1RM rising from 70 kg in September to an estimated 81.7 kg in early November, with a gap after a wrist injury in November and a dashed goal line at 85 kg.">
+              <noscript><p class="data-msg">This graph is built from <a href="data/1rm-checks.csv">data/1rm-checks.csv</a> and needs JavaScript.</p></noscript>
+            </div>
+            <figcaption><span class="fig-no">Fig. 2</span>My bench press 1RM over time. Filled points were tested; hollow points were estimated with the Epley formula. Graph created for this site from my training log.</figcaption>
+          </figure>
+          <!-- The table rows are filled in by js/case-study.js from data/session-log.csv. Edit that file to update the log. -->
+          <div class="table-scroll" role="region" aria-labelledby="log-cap" tabindex="0">
+            <table class="log">
+              <caption class="visually-hidden">My bench press training log. Each row is my heaviest set of that session. Est. 1RM uses the Epley formula.</caption>
+              <thead>
+                <tr><th scope="col">Date</th><th scope="col">Weight (kg)</th><th scope="col">Reps</th><th scope="col">RPE</th><th scope="col">RIR</th><th scope="col">Est. 1RM (kg)</th><th scope="col">Source</th><th scope="col">Notes</th></tr>
+              </thead>
+              <tbody id="log-body">
+                <tr><td colspan="8" class="data-msg">Loading the training log…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-cap" id="log-cap"><span class="fig-no">Table 1</span>My bench press training log. Each row is my heaviest set of that session. Est. 1RM uses the Epley formula.</p>
+          <noscript><p class="data-msg">This table is built from <a href="data/session-log.csv">data/session-log.csv</a> and needs JavaScript.</p></noscript>
+        </section>
+        </template>
+        <section id="training-log-later" aria-label="Training log">
+          <p>My training log and progress graph will be added after my final test.</p>
+        </section>
+        <section id="final-1rm-attempt" aria-labelledby="final-1rm-attempt-h">
+          <h2 id="final-1rm-attempt-h">Final 1RM attempt</h2>
+          <p>This section will be added after my final test on December 18.</p>
+        </section>
+        <nav class="pager" aria-label="Previous and next pages">
+        <a class="prev" href="bench-press.html"><span class="pager-dir mono">← Previous</span><span class="pager-title">Applying It to the Bench Press</span></a>
+        <a class="next" href="sources.html"><span class="pager-dir mono">Next →</span><span class="pager-title">Sources</span></a>
+        </nav>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-brand">Bench Press Scientific Guide</p>
+        <p class="mono">Edward K. · MYP Personal Project</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="science.html">The Science</a></li>
+            <li><a href="bench-press.html">Bench Press</a></li>
+            <li><a href="case-study.html">Case Study</a></li>
+            <li><a href="sources.html">Sources</a></li>
+        </ul>
+      </nav>
+      <a class="to-top" href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
