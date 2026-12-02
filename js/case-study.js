@@ -89,7 +89,7 @@
   }
   function fail(box, file) {
     box.removeAttribute('data-loading');
-    box.innerHTML = '<p class="data-msg">This couldn’t load. The data is in <a href="data/' + file + '">data/' + file + '</a>.</p>';
+    box.innerHTML = '<p class="data-msg">This couldn’t load. The data is in <a href="/data/' + file + '">data/' + file + '</a>.</p>';
   }
 
   /* ---------- the data both figures share ---------- */
@@ -253,7 +253,7 @@
     }).join('');
   }
 
-  Promise.all([load('data/1rm-checks.csv'), load('data/session-log.csv')]).then(function (res) {
+  Promise.all([load('/data/1rm-checks.csv'), load('/data/session-log.csv')]).then(function (res) {
     var checks = res[0], log = res[1];
     if (tableBody) table(log);
     var F = facts(checks, log);
@@ -270,6 +270,6 @@
     if (timelineBox) fail(timelineBox, '1rm-checks.csv');
     if (graphBox) fail(graphBox, '1rm-checks.csv');
     if (tableBody) tableBody.innerHTML = '<tr><td colspan="8" class="data-msg">The training log couldn’t load. ' +
-      'The data is in <a href="data/session-log.csv">data/session-log.csv</a>.</td></tr>';
+      'The data is in <a href="/data/session-log.csv">data/session-log.csv</a>.</td></tr>';
   });
 })();
