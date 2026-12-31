@@ -69,6 +69,8 @@
   if (!form) return;
   var el = function (id) { return document.getElementById(id); };
   var weightInput = el('calc-weight');
+  var repsInput = el('calc-reps');
+  var targetInput = el('calc-target');
   var unit = 'kg';
 
   function fmt(n) { return String(Math.round(n * 100) / 100); }
@@ -122,18 +124,36 @@
       : 'Just the ' + UNITS[unit].bar + ' ' + unit + ' bar, no plates';
   }
 
-  function update() {
+  /* A whole number of reps from 1 to 100, 0 for an empty field, NaN for anything else. */
+  function readReps(input) {
+    var typed = input.value.trim();
+    if (!typed) return 0;
+    var n = /^\d+$/.test(typed) ? +typed : NaN;
+    return n >= 1 && n <= 100 ? n : NaN;
+  }
+
+  /* done: the person has left the field, so a wrong value can be pointed out. */
+  function update(done) {
     var u = UNITS[unit];
     var typed = weightInput.value.trim();
     var weight = parseFloat(typed.replace(',', '.'));
     var ok = weight >= u.min && weight <= u.max;
-    var bad = typed !== '' && !ok;
-    el('calc-error').hidden = !bad;
-    el('calc-error').textContent = bad ? 'Enter a weight from ' + u.min + ' to ' + u.max + ' ' + unit + '.' : '';
-    weightInput.setAttribute('aria-invalid', String(bad));
 
-    /* Every field starts empty. The max needs weight, reps and RPE; the next session also needs a target. */
-    var d = { weight: weight, reps: +el('calc-reps').value, rpe: +el('calc-rpe').value, target: +el('calc-target').value };
+    /* Every field starts empty. The max needs weight, reps and reps left; the next session also needs a target. */
+    var d = { weight: weight, reps: readReps(repsInput), rpe: +el('calc-rpe').value, target: readReps(targetInput) };
+    var errors = [];
+    function check(input, bad, message) {
+      if (bad) errors.push(message);
+      if (!bad || done) input.setAttribute('aria-invalid', String(bad));
+    }
+    check(weightInput, typed !== '' && !ok, 'Enter a weight from ' + u.min + ' to ' + u.max + ' ' + unit + '.');
+    check(repsInput, isNaN(d.reps), 'Enter the reps you did as a whole number from 1 to 100.');
+    check(targetInput, isNaN(d.target), 'Enter your target reps as a whole number from 1 to 100.');
+    if (!errors.length || done) {
+      el('calc-error').textContent = errors.join(' ');
+      el('calc-error').hidden = !errors.length;
+    }
+
     var hasSet = ok && d.reps > 0 && d.rpe > 0;
     el('calc-max').classList.toggle('is-empty', !hasSet);
     el('calc-next').classList.toggle('is-empty', !(hasSet && d.target));
@@ -164,7 +184,7 @@
   }
 
   form.addEventListener('submit', function (e) { e.preventDefault(); });
-  form.addEventListener('input', update);
+  form.addEventListener('input', function () { update(false); });
   form.addEventListener('change', function (e) {
     if (e.target.name === 'unit' && e.target.value !== unit) {
       var weight = parseFloat(weightInput.value.replace(',', '.'));
@@ -174,8 +194,8 @@
         weightInput.value = fmt(Math.round(weight * (unit === 'lb' ? 2.20462 : 1 / 2.20462) / step) * step);
       }
     }
-    update();
+    update(true);
   });
   form.hidden = false;   /* only shown when JavaScript works */
-  update();
+  update(false);
 })();

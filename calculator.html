@@ -84,7 +84,7 @@
               <p class="calc-hint calc-field--wide" id="hint-weight">Count the bar too. It's usually 20&nbsp;kg (45&nbsp;lb).</p>
               <div class="calc-field calc-field--wide">
                 <label for="calc-reps">Reps you did</label>
-                <select id="calc-reps"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+                <input id="calc-reps" type="text" inputmode="numeric" autocomplete="off" aria-describedby="calc-error">
               </div>
               <div class="calc-field calc-field--wide">
                 <label for="calc-rpe">Reps you had left</label>
@@ -93,7 +93,7 @@
               </div>
               <div class="calc-field calc-field--wide">
                 <label for="calc-target">Target reps</label>
-                <select id="calc-target" aria-describedby="hint-target"><option value="">Choose</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+                <input id="calc-target" type="text" inputmode="numeric" autocomplete="off" aria-describedby="hint-target calc-error">
                 <p class="calc-hint" id="hint-target">How many reps you're aiming for in each set. If you don't have a plan yet, 5 works well for strength.</p>
               </div>
             </div>
@@ -134,7 +134,7 @@
         </section>
         <section id="limits" aria-labelledby="limits-h">
           <h2 id="limits-h">Where it can be wrong</h2>
-          <p>The estimate depends on how well you judge the reps you had left. If you really had fewer, your real max is lower than the number shown. It also gets less reliable with more reps, so use a set you could do for 10 reps or fewer.</p>
+          <p>The estimate depends on how well you judge the reps you had left. If you really had fewer, your real max is lower than the number shown. It also gets less reliable with more reps, so it works best with a set you could do for 10 reps or fewer.</p>
           <p>Don't load the bar to your estimate to see if it's right. If you want to test your max, warm up first and have a spotter. If something hurts, stop and get it checked instead of following the calculator.</p>
         </section>
         <nav class="pager" aria-label="Previous and next pages">
