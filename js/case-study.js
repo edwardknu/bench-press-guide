@@ -5,6 +5,8 @@
    To update the page, edit the CSV files only; nothing here needs to change.
    - 1rm-checks.csv: a row with an empty "1RM (kg)" is a check that hasn't happened yet (not drawn).
      "Type" Tested = filled point, Estimated = hollow point.
+     A last row with an empty "1RM (kg)" and "Type" Not done is a final test that never happened:
+     the timeline marks it with a cross, and the injury period runs up to it.
    - session-log.csv: a row with no weight is an injury note. The injury period runs from the
      first such row to the last one.
    The files are loaded with fetch(), which works on GitHub Pages and a local server
@@ -95,14 +97,15 @@
   /* ---------- the data both figures share ---------- */
   function facts(checks, log) {
     var pts = checks.map(function (r) {
-      return { d: day(r.Date), date: r.Date, v: num(r['1RM (kg)']), tested: /^tested/i.test(r.Type) };
+      return { d: day(r.Date), date: r.Date, v: num(r['1RM (kg)']), missed: /^not done/i.test(r.Type), tested: /^tested/i.test(r.Type) };
     }).filter(function (p) { return !isNaN(p.d); });
     var injured = log.filter(function (r) { return r['Weight (kg)'] === '' && !isNaN(day(r.Date)); });
     var lastLog = log.reduce(function (m, r) { var d = day(r.Date); return isNaN(d) ? m : Math.max(m, d); }, -Infinity);
+    var end = pts[pts.length - 1];
     return {
-      pts: pts,
+      pts: pts, missed: end.missed,
       start: pts[0].d, end: pts[pts.length - 1].d,
-      inj: injured.length ? { from: day(injured[0].Date), to: day(injured[injured.length - 1].Date), date: injured[0].Date } : null,
+      inj: injured.length ? { from: day(injured[0].Date), to: end.missed ? end.d : day(injured[injured.length - 1].Date), date: injured[0].Date } : null,
       today: lastLog
     };
   }
@@ -112,8 +115,8 @@
     var ev = [], pts = F.pts, last = pts[pts.length - 1];
     pts.forEach(function (p, i) {
       if (i === 0) ev.push({ d: p.d, date: p.date, kind: 'test', text: ['Baseline 1RM', 'test (' + p.v + ' kg)'] });
-      else if (p === last) ev.push({ d: p.d, date: p.date, kind: 'test',
-        text: p.v == null ? ['Final 1RM test', '(planned)'] : ['Final 1RM test', '(' + p.v + ' kg)'] });
+      else if (p === last) ev.push({ d: p.d, date: p.date, kind: p.missed ? 'missed' : 'test',
+        text: p.missed ? ['Final 1RM test', '(not done)'] : p.v == null ? ['Final 1RM test', '(planned)'] : ['Final 1RM test', '(' + p.v + ' kg)'] });
       else if (p.v != null) ev.push({ d: p.d, date: p.date, kind: 'check', text: ['1RM check'] });
     });
     if (F.inj) ev.push({ d: F.inj.from, date: F.inj.date, kind: 'injury', text: ['Wrist injury,', 'no bench press'] });
@@ -122,7 +125,12 @@
   function marker(x, y, kind) {
     if (kind === 'test') return C(x, y, 7, 'pt-filled', FB.filled);
     if (kind === 'check') return C(x, y, 6, 'pt-hollow', FB.hollow);
+    if (kind === 'missed') return L(x - 6, y - 6, x + 6, y + 6, 'line-ink', FB.thick) + L(x - 6, y + 6, x + 6, y - 6, 'line-ink', FB.thick);
     return C(x, y, 7, 'fill-red', FB.red);
+  }
+  // Where the solid line stops: the last logged session, or the injury if benching never resumed.
+  function solidEnd(F) {
+    return F.missed && F.inj ? F.inj.from : Math.min(Math.max(F.today, F.start), F.end);
   }
 
   // Wide screens: horizontal, labels alternating above and below the line.
@@ -132,7 +140,7 @@
     if (F.inj) {
       p.push(R(x(F.inj.from), ay - 80, Math.max(4, x(F.inj.to) - x(F.inj.from)), 88, 'fill-2', FB.paper2));
     }
-    var now = Math.min(Math.max(F.today, F.start), F.end);
+    var now = solidEnd(F);
     p.push(L(x0, ay, x(now), ay, 'line-ink', FB.thick));
     if (now < F.end) p.push(L(x(now), ay, x1, ay, 'line dash', FB.line + ' stroke-dasharray="6 5"'));
     var above = false;   // the first check goes below, so it doesn't collide with the baseline label
@@ -175,7 +183,7 @@
     });
     var H = Math.max(y(F.end), bottom) + 16;
     if (F.inj) p.push(R(ax - 10, y(F.inj.from), W - ax - 2, Math.max(4, y(F.inj.to) - y(F.inj.from)), 'fill-2', FB.paper2));
-    var now = Math.min(Math.max(F.today, F.start), F.end);
+    var now = solidEnd(F);
     p.push(L(ax, top, ax, y(now), 'line-ink', FB.thick));
     if (now < F.end) p.push(L(ax, y(now), ax, y(F.end), 'line dash', FB.line + ' stroke-dasharray="6 5"'));
     labels.forEach(function (l) {
