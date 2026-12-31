@@ -124,15 +124,30 @@
 
   function update() {
     var u = UNITS[unit];
-    var weight = parseFloat(weightInput.value.replace(',', '.'));
+    var typed = weightInput.value.trim();
+    var weight = parseFloat(typed.replace(',', '.'));
     var ok = weight >= u.min && weight <= u.max;
-    el('calc-error').hidden = ok;
-    el('calc-error').textContent = ok ? '' : 'Enter a weight from ' + u.min + ' to ' + u.max + ' ' + unit + '.';
-    weightInput.setAttribute('aria-invalid', String(!ok));
-    el('calc-result').hidden = !ok;
-    if (!ok) return;
+    var bad = typed !== '' && !ok;
+    el('calc-error').hidden = !bad;
+    el('calc-error').textContent = bad ? 'Enter a weight from ' + u.min + ' to ' + u.max + ' ' + unit + '.' : '';
+    weightInput.setAttribute('aria-invalid', String(bad));
 
+    /* Every field starts empty. The max needs weight, reps and RPE; the next session also needs a target. */
     var d = { weight: weight, reps: +el('calc-reps').value, rpe: +el('calc-rpe').value, target: +el('calc-target').value };
+    var hasSet = ok && d.reps > 0 && d.rpe > 0;
+    el('calc-max').classList.toggle('is-empty', !hasSet);
+    el('calc-next').classList.toggle('is-empty', !(hasSet && d.target));
+    if (!hasSet) {
+      el('calc-max').textContent = '–';
+      el('calc-max-note').textContent = 'Fill in your weight, reps and RPE.';
+    }
+    if (!hasSet || !d.target) {
+      el('calc-next').textContent = '–';
+      el('calc-next-note').textContent = hasSet ? 'Choose your target reps.' : 'Fill in your set and target reps.';
+      el('calc-bar').hidden = true;
+    }
+    if (!hasSet) return;
+
     var toFailure = d.reps + 10 - d.rpe;
     el('calc-max').textContent = epley(weight, toFailure).toFixed(1) + ' ' + unit;
     var note = d.rpe === 10
@@ -142,6 +157,7 @@
     if (toFailure > 10) note += ' It’s a rough estimate, because you could have done more than 10 reps.';
     el('calc-max-note').textContent = note;
 
+    if (!d.target) return;
     var next = nextSet(weight, d.reps, d.rpe, d.target, unit);
     el('calc-next').textContent = fmt(next.weight) + ' ' + unit + ' × ' + next.reps;
     el('calc-next-note').textContent = why(next, d);

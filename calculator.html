@@ -66,13 +66,13 @@
         <article class="article">
         <section id="your-set" aria-labelledby="your-set-h">
           <h2 id="your-set-h">Your set</h2>
-          <p>If you did several sets at the same weight, enter the hardest one. It starts with a set from <a href="/case-study#training-log">my training log</a>.</p>
+          <p>If you did several sets at the same weight, enter the hardest one.</p>
           <noscript><p class="data-msg">The calculator needs JavaScript. The formula and rules below work without it.</p></noscript>
-          <form class="calc" id="calc" novalidate hidden>
+          <form class="calc" id="calc" autocomplete="off" novalidate hidden>
             <div class="calc-fields">
               <div class="calc-field">
                 <label for="calc-weight">Weight</label>
-                <input id="calc-weight" type="text" inputmode="decimal" autocomplete="off" value="70" aria-describedby="calc-error">
+                <input id="calc-weight" type="text" inputmode="decimal" autocomplete="off" aria-describedby="calc-error">
               </div>
               <fieldset class="calc-field calc-units">
                 <legend>Unit</legend>
@@ -83,15 +83,15 @@
               </fieldset>
               <div class="calc-field">
                 <label for="calc-reps">Reps you did</label>
-                <select id="calc-reps"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+                <select id="calc-reps"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
               </div>
               <div class="calc-field">
                 <label for="calc-target">Target reps</label>
-                <select id="calc-target"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+                <select id="calc-target"><option value="">Choose</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
               </div>
               <div class="calc-field calc-field--wide">
                 <label for="calc-rpe">RPE (reps you had left)</label>
-                <select id="calc-rpe"><option value="10">10 (none left)</option><option value="9.5">9.5 (maybe 1 left)</option><option value="9" selected>9 (1 left)</option><option value="8.5">8.5 (1 or 2 left)</option><option value="8">8 (2 left)</option><option value="7.5">7.5 (2 or 3 left)</option><option value="7">7 (3 left)</option><option value="6.5">6.5 (3 or 4 left)</option><option value="6">6 (4 left)</option></select>
+                <select id="calc-rpe"><option value="">Choose</option><option value="10">10 (none left)</option><option value="9.5">9.5 (maybe 1 left)</option><option value="9">9 (1 left)</option><option value="8.5">8.5 (1 or 2 left)</option><option value="8">8 (2 left)</option><option value="7.5">7.5 (2 or 3 left)</option><option value="7">7 (3 left)</option><option value="6.5">6.5 (3 or 4 left)</option><option value="6">6 (4 left)</option></select>
               </div>
             </div>
             <p class="calc-error" id="calc-error" role="alert" hidden></p>
@@ -106,7 +106,7 @@
                 <p class="calc-num" id="calc-next"></p>
                 <p class="calc-note" id="calc-next-note"></p>
               </div>
-              <div class="calc-bar" id="calc-bar">
+              <div class="calc-bar" id="calc-bar" hidden>
                 <svg class="dg" id="calc-bar-svg" viewBox="0 0 320 100" aria-hidden="true"></svg>
                 <p id="calc-bar-text"></p>
               </div>
