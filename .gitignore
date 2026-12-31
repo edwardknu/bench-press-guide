@@ -9,10 +9,6 @@ images/README.txt
 notes/
 drafts/
 
-# Training data: kept private while the Case Study training log is hidden.
-# Remove this line when the training log is turned back on (see the TRAINING LOG comment in case-study.html).
-data/
-
 # Design preview / checking tool (only for working on the site locally)
 _preview/
 
