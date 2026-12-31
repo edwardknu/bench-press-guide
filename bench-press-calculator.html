@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bench Calculator · Bench Press Scientific Guide</title>
-  <meta name="description" content="Enter a bench press set and see your estimated one-rep max and what to lift next session, using the progression rules from this guide.">
+  <title>Bench Press Calculator: 1RM, RPE and Next Session</title>
+  <meta name="description" content="Free bench press calculator in kg or lb. Enter one set to get your estimated one-rep max (1RM), the weight and reps to do next session, and which plates to load.">
   <!-- Social preview (what shows when a link to this page is shared). -->
-  <link rel="canonical" href="https://benchpressguide.com/calculator">
+  <link rel="canonical" href="https://benchpressguide.com/bench-press-calculator">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://benchpressguide.com/calculator">
-  <meta property="og:title" content="Bench Calculator · Bench Press Scientific Guide">
-  <meta property="og:description" content="Enter a bench press set and see your estimated one-rep max and what to lift next session, using the progression rules from this guide.">
+  <meta property="og:url" content="https://benchpressguide.com/bench-press-calculator">
+  <meta property="og:title" content="Bench Press Calculator: 1RM, RPE and Next Session">
+  <meta property="og:description" content="Free bench press calculator in kg or lb. Enter one set to get your estimated one-rep max (1RM), the weight and reps to do next session, and which plates to load.">
   <meta property="og:image" content="https://benchpressguide.com/images/hero-barbell.webp">
   <meta property="og:image:alt" content="A black and white photo of a loaded barbell resting on a gym floor.">
   <meta name="twitter:card" content="summary_large_image">
@@ -33,8 +33,9 @@
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a class="nav-home" href="/">Home</a></li>
+          <li><a class="nav-calc" href="/bench-press-calculator" aria-current="page">Calculator</a></li>
           <li><a class="nav-science" href="/science">The Science</a></li>
-          <li><a class="nav-bench" href="/bench-press" aria-current="true">Bench Press</a></li>
+          <li><a class="nav-bench" href="/bench-press">Bench Press</a></li>
           <li><a class="nav-case" href="/case-study">Case Study</a></li>
           <li><a class="nav-sources" href="/sources">Sources</a></li>
         </ul>
@@ -49,16 +50,15 @@
   <main id="main">
     <div class="wrap">
       <header class="page-head">
-        <p class="crumbs mono"><a href="/bench-press">Bench Press</a> / Calculator</p>
-        <span class="sec-num">2.1</span>
-        <h1>Bench calculator</h1>
-        <p class="lede">Enter a set from your last bench session. You'll get an estimate of the most you could lift once, and the weight and reps to do next time.</p>
+        <h1>Bench press calculator</h1>
+        <p class="lede">Enter a set from your last bench session. You'll get your estimated one-rep max (1RM), which is the most you could lift once, and the weight and reps to do next time.</p>
       </header>
       <div class="layout">
         <nav class="toc" aria-label="On this page">
           <p class="toc-title mono">On this page</p>
           <ul>
             <li><a href="#your-set">Your set</a></li>
+            <li><a href="#other-reps">Weights for other reps</a></li>
             <li><a href="#how-it-works">How it works</a></li>
             <li><a href="#limits">Where it can be wrong</a></li>
           </ul>
@@ -70,33 +70,43 @@
           <noscript><p class="data-msg">The calculator needs JavaScript. The formula and rules below work without it.</p></noscript>
           <form class="calc" id="calc" autocomplete="off" novalidate hidden>
             <div class="calc-fields">
-              <div class="calc-field">
+              <div class="calc-field calc-field--wide calc-weight">
                 <label for="calc-weight">Weight you lifted</label>
-                <input id="calc-weight" type="text" inputmode="decimal" autocomplete="off" aria-describedby="hint-weight calc-error">
-              </div>
-              <fieldset class="calc-field calc-units">
-                <legend>Unit</legend>
-                <div>
+                <div class="calc-step">
+                  <button type="button" data-for="calc-weight" data-by="-1" aria-label="Less weight">−</button>
+                  <input id="calc-weight" type="text" inputmode="decimal" autocomplete="off" aria-describedby="hint-weight calc-error">
+                  <button type="button" data-for="calc-weight" data-by="1" aria-label="More weight">+</button>
+                </div>
+                <fieldset class="calc-units">
+                  <legend class="visually-hidden">Unit</legend>
                   <label><input type="radio" name="unit" value="kg" checked><span>kg</span></label>
                   <label><input type="radio" name="unit" value="lb"><span>lb</span></label>
-                </div>
-              </fieldset>
-              <p class="calc-hint calc-field--wide" id="hint-weight">Count the bar too. It's usually 20&nbsp;kg (45&nbsp;lb).</p>
-              <div class="calc-field calc-field--wide">
-                <label for="calc-reps">Reps you did</label>
-                <input id="calc-reps" type="text" inputmode="numeric" autocomplete="off" aria-describedby="calc-error">
+                </fieldset>
+                <p class="calc-hint" id="hint-weight">Count the bar too. It's usually 20&nbsp;kg (45&nbsp;lb).</p>
               </div>
+              <div class="calc-field">
+                <label for="calc-reps">Reps you did</label>
+                <div class="calc-step">
+                  <button type="button" data-for="calc-reps" data-by="-1" aria-label="Less reps">−</button>
+                  <input id="calc-reps" type="text" inputmode="numeric" autocomplete="off" aria-describedby="calc-error">
+                  <button type="button" data-for="calc-reps" data-by="1" aria-label="More reps">+</button>
+                </div>
+              </div>
+              <div class="calc-field">
+                <label for="calc-target">Target reps</label>
+                <div class="calc-step">
+                  <button type="button" data-for="calc-target" data-by="-1" aria-label="Less target reps">−</button>
+                  <input id="calc-target" type="text" inputmode="numeric" autocomplete="off" aria-describedby="hint-target calc-error">
+                  <button type="button" data-for="calc-target" data-by="1" aria-label="More target reps">+</button>
+                </div>
+              </div>
+              <p class="calc-hint calc-field--wide" id="hint-target">Your target is how many reps you're aiming for in each set. If you don't have a plan yet, 5 works well for strength.</p>
               <div class="calc-field calc-field--wide">
                 <label for="calc-rpe">How hard was it? (RPE)</label>
-                <input class="calc-slider" id="calc-rpe" type="range" min="6" max="10" step="0.5" value="8" data-unset aria-valuetext="Not rated yet" aria-describedby="hint-rpe">
-                <div class="calc-ticks mono" aria-hidden="true"><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
-                <p class="calc-rated" id="calc-rated">Tap the line to rate your set</p>
+                <input class="calc-slider" id="calc-rpe" type="range" min="6" max="10" step="0.01" value="8" data-unset aria-valuetext="Not rated yet" aria-describedby="hint-rpe">
+                <div class="calc-ticks mono" id="calc-ticks" aria-hidden="true"><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                <p class="calc-rated" id="calc-rated">Tap or drag to rate your set</p>
                 <p class="calc-hint" id="hint-rpe">10 means you couldn't do another rep, 9 means you had 1 left, 8 means 2 left. There's more about RPE in <a href="/science-effort">1.2</a>.</p>
-              </div>
-              <div class="calc-field calc-field--wide">
-                <label for="calc-target">Target reps</label>
-                <input id="calc-target" type="text" inputmode="numeric" autocomplete="off" aria-describedby="hint-target calc-error">
-                <p class="calc-hint" id="hint-target">How many reps you're aiming for in each set. If you don't have a plan yet, 5 works well for strength.</p>
               </div>
             </div>
             <p class="calc-error" id="calc-error" role="alert" hidden></p>
@@ -118,6 +128,31 @@
             </div>
           </form>
           <p class="table-cap">What you type stays on your device.</p>
+        </section>
+        <section id="other-reps" aria-labelledby="other-reps-h">
+          <h2 id="other-reps-h">Weights for other reps</h2>
+          <p>This is roughly how much of your max you could lift for each number of reps if you went to failure. Your own weights fill in once you've entered a set above, rounded down to what you can load.</p>
+          <div class="table-scroll" role="region" aria-labelledby="reps-cap" tabindex="0">
+            <table class="log">
+              <caption class="visually-hidden">Share of your one-rep max for 1 to 10 reps.</caption>
+              <thead>
+                <tr><th scope="col">Reps</th><th scope="col">Share of your max</th><th scope="col">Your weight</th></tr>
+              </thead>
+              <tbody id="calc-table">
+                <tr><th scope="row">1</th><td class="num">100%</td><td class="num" data-reps="1">–</td></tr>
+                <tr><th scope="row">2</th><td class="num">94%</td><td class="num" data-reps="2">–</td></tr>
+                <tr><th scope="row">3</th><td class="num">91%</td><td class="num" data-reps="3">–</td></tr>
+                <tr><th scope="row">4</th><td class="num">88%</td><td class="num" data-reps="4">–</td></tr>
+                <tr><th scope="row">5</th><td class="num">86%</td><td class="num" data-reps="5">–</td></tr>
+                <tr><th scope="row">6</th><td class="num">83%</td><td class="num" data-reps="6">–</td></tr>
+                <tr><th scope="row">7</th><td class="num">81%</td><td class="num" data-reps="7">–</td></tr>
+                <tr><th scope="row">8</th><td class="num">79%</td><td class="num" data-reps="8">–</td></tr>
+                <tr><th scope="row">9</th><td class="num">77%</td><td class="num" data-reps="9">–</td></tr>
+                <tr><th scope="row">10</th><td class="num">75%</td><td class="num" data-reps="10">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-cap" id="reps-cap"><span class="fig-no">Table 1</span>Share of your one-rep max for 1 to 10 reps, using the Epley formula. For normal training sets, go lighter so you keep 1 or 2 reps in reserve.</p>
         </section>
         <section id="how-it-works" aria-labelledby="how-it-works-h">
           <h2 id="how-it-works-h">How it works</h2>
@@ -157,6 +192,7 @@
       <nav class="footer-nav" aria-label="Footer">
         <ul>
             <li><a href="/">Home</a></li>
+            <li><a href="/bench-press-calculator">Calculator</a></li>
             <li><a href="/science">The Science</a></li>
             <li><a href="/bench-press">Bench Press</a></li>
             <li><a href="/case-study">Case Study</a></li>

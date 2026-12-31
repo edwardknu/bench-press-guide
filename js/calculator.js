@@ -101,28 +101,47 @@
   function drawBar(weight) {
     var plates = platesFor(weight, unit);
     var fig = el('calc-bar');
+    var was = fig.hidden ? '' : fig.getAttribute('data-plates');
+    var now = unit + ' ' + (plates || []).join(' ');
     fig.hidden = !plates;
-    if (!plates) return;
+    if (!plates || was === now) return;   /* same plates: leave the bar alone */
+    fig.setAttribute('data-plates', now);
+    /* plates that were already on stay put; only new ones slide on */
+    var before = was.split(' ');
+    var after = now.split(' ');
+    var kept = 0;
+    while (after[kept] !== undefined && before[kept] === after[kept]) kept++;
+    kept -= 1;   /* the first item is the unit */
     var svg = '<line x1="8" y1="50" x2="312" y2="50" class="line-ink"/>';
     var x = 62;   /* inner edge of the left sleeve, drawn outwards and mirrored */
     svg += '<rect x="' + x + '" y="42" width="5" height="16" class="ink"/><rect x="' + (315 - x - 2) + '" y="42" width="5" height="16" class="ink"/>';
     /* long stacks get thinner plates so they stay on the bar */
     var thin = Math.min(1, 50 / (plates.length * 11));
-    plates.forEach(function (p) {
+    plates.forEach(function (p, n) {
       var i = UNITS[unit].plates.indexOf(p);
       var big = p >= (unit === 'kg' ? 10 : 25);
       var small = p < 5;
       var h = big ? 88 : small ? 34 : 50;
       var w = (small ? 7 : 10) * thin;
       x -= w + 1;
-      [x, 320 - x - w].forEach(function (left) {
-        svg += '<rect x="' + left + '" y="' + (50 - h / 2) + '" width="' + w + '" height="' + h + '" class="plate ' + unit + '-' + i + '"/>';
+      [x, 320 - x - w].forEach(function (left, right) {
+        svg += '<rect x="' + left + '" y="' + (50 - h / 2) + '" width="' + w + '" height="' + h + '" class="plate ' + unit + '-' + i + (n < kept ? '' : right ? ' on-right' : ' on-left') + '"/>';
       });
     });
     el('calc-bar-svg').innerHTML = svg;
     el('calc-bar-text').textContent = plates.length
       ? 'Each side of a ' + UNITS[unit].bar + ' ' + unit + ' bar: ' + plates.map(fmt).join(' + ') + ' ' + unit
       : 'Just the ' + UNITS[unit].bar + ' ' + unit + ' bar, no plates';
+  }
+
+  /* "Your weight" in the table of other reps, rounded down to a weight you can load. */
+  function fillTable(max) {
+    var step = UNITS[unit].step;
+    document.querySelectorAll('#calc-table [data-reps]').forEach(function (cell) {
+      var reps = +cell.getAttribute('data-reps');
+      var w = max / (reps === 1 ? 1 : 1 + reps / 30);
+      cell.textContent = max ? fmt(Math.floor(w / step + 1e-9) * step) + ' ' + unit : '–';
+    });
   }
 
   /* A whole number of reps from 1 to 100, 0 for an empty field, NaN for anything else. */
@@ -141,7 +160,7 @@
     var ok = weight >= u.min && weight <= u.max;
 
     /* Every field starts empty. The max needs weight, reps and reps left; the next session also needs a target. */
-    var d = { weight: weight, reps: readReps(repsInput), rpe: slider.hasAttribute('data-unset') ? 0 : +slider.value, target: readReps(targetInput) };
+    var d = { weight: weight, reps: readReps(repsInput), rpe: rating, target: readReps(targetInput) };
     var errors = [];
     function check(input, bad, message) {
       if (bad) errors.push(message);
@@ -167,6 +186,7 @@
       el('calc-next-note').textContent = hasSet ? 'Enter your target reps to see this.' : 'The weight and reps to do next time.';
       el('calc-bar').hidden = true;
     }
+    fillTable(hasSet ? epley(weight, d.reps + 10 - d.rpe) : 0);
     if (!hasSet) return;
 
     var toFailure = d.reps + 10 - d.rpe;
@@ -184,35 +204,83 @@
     drawBar(next.weight);
   }
 
-  /* The RPE slider starts unset: no handle and no rating until it is tapped, dragged or used with the keys. */
-  function rate() {
+  /* The RPE slider starts unset: no handle and no rating until it is tapped, dragged or used with the keys.
+     The handle follows the finger, the rating counts in halves, and the handle settles on it when let go. */
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var ticks = el('calc-ticks').children;
+  var settling = 0;
+  var rating = 0;   /* 0 until the set is rated */
+
+  function rpeNow() { return Math.round(slider.value * 2) / 2; }
+  function place(value) {
+    slider.value = value;
+    slider.style.setProperty('--fill', (slider.value - 6) / 4);
+  }
+  function rate(rpe) {
+    rating = rpe;
     slider.removeAttribute('data-unset');
-    var left = 10 - slider.value;
+    var left = 10 - rpe;
     var words = left === 0 ? 'no reps left'
       : left === 0.5 ? 'maybe 1 rep left'
       : left === 1 ? '1 rep left'
       : left % 1 ? Math.floor(left) + ' or ' + Math.ceil(left) + ' reps left'
       : left + ' reps left';
-    var text = 'RPE ' + slider.value + ', ' + words;
+    var text = 'RPE ' + rpe + ', ' + words;
     slider.setAttribute('aria-valuetext', text);
     el('calc-rated').textContent = text;
     el('calc-rated').classList.add('is-rated');
+    for (var i = 0; i < ticks.length; i++) ticks[i].classList.toggle('is-on', +ticks[i].textContent === rpe);
   }
-  slider.addEventListener('input', rate);   /* runs before the form's own input handler */
+  function settle(value) {
+    cancelAnimationFrame(settling);
+    var from = +slider.value;
+    var start = performance.now();
+    var time = calm.matches ? 0 : 140;
+    (function step(now) {
+      var t = time ? Math.min(1, Math.max(0, now - start) / time) : 1;
+      place(from + (value - from) * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) settling = requestAnimationFrame(step);
+    })(start);
+  }
+  function choose(value) {
+    value = Math.max(6, Math.min(10, value));
+    if (slider.hasAttribute('data-unset')) slider.value = value;
+    rate(value);
+    settle(value);
+    update(false);
+  }
+  slider.addEventListener('pointerdown', function () { cancelAnimationFrame(settling); });
+  slider.addEventListener('input', function () { place(slider.value); rate(rpeNow()); });   /* runs before the form's own input handler */
   slider.addEventListener('pointerup', function (e) {
-    /* A tap on the spot it already sits on sends no input event, and some phones ignore taps on the line. */
+    /* Read the spot itself: a tap where the handle already sits sends no input event, and some phones ignore taps on the line. */
     var box = slider.getBoundingClientRect();
     var handle = 16;   /* same width as in style.css */
     var at = (e.clientX - box.left - handle / 2) / (box.width - handle);
-    slider.value = 6 + 4 * Math.max(0, Math.min(1, at));
-    rate();
-    update(false);
+    choose(Math.round(2 * (6 + 4 * Math.max(0, Math.min(1, at)))) / 2);
   });
+  slider.addEventListener('change', function () { choose(rpeNow()); });
   slider.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var by = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5, PageUp: 1, PageDown: -1, Enter: 0, ' ': 0 }[e.key];
+    if (by === undefined) return;
     e.preventDefault();
-    rate();
-    update(false);
+    choose(rating ? rating + by : rpeNow());
+  });
+  el('calc-ticks').addEventListener('click', function (e) {
+    if (e.target !== e.currentTarget) choose(+e.target.textContent);
+  });
+
+  /* The - and + buttons. An empty field starts at the bar, 1 rep or a target of 5. */
+  form.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-for]');
+    if (!button) return;
+    var input = el(button.getAttribute('data-for'));
+    var u = UNITS[unit];
+    var isWeight = input === weightInput;
+    var step = isWeight ? u.step : 1;
+    var now = parseFloat(input.value.replace(',', '.'));
+    var next = now >= 0 ? now + step * button.getAttribute('data-by') : isWeight ? u.bar : input === targetInput ? 5 : 1;
+    input.value = fmt(Math.max(isWeight ? u.min : 1, Math.min(isWeight ? u.max : 100, next)));
+    update(true);
   });
 
   form.addEventListener('submit', function (e) { e.preventDefault(); });
