@@ -5,7 +5,7 @@
    - Each row is the heaviest set of one session. Its "Est. 1RM (kg)" is a yellow point on the graph.
    - A row with no weight is an injury note. Rows like that in a row become one line in the table,
      and the injury period on the graph runs from the first to the last one.
-   - The trend line is worked out from all the points and carried on to the last date in the file.
+   - The trend curve is worked out from all the points and carried on to the last date in the file.
      If the log changes, update the numbers in the text under Fig. 2 as well.
    The tested starting 1RM isn't in the log, so it is set in BASELINE below.
    Fig. 1 (the timeline) is a fixed drawing in case-study.html.
@@ -105,14 +105,20 @@
     });
     pts.unshift({ d: day(BASELINE.date), v: BASELINE.v, tested: true, tip: short(BASELINE.date) + ': tested 1RM', est: String(BASELINE.v) });
     var injured = rows.filter(function (r) { return r['Weight (kg)'] === ''; });
-    // trend: the straight line closest to all the points (least squares)
-    var n = pts.length, md = 0, mv = 0, top = 0, under = 0;
-    pts.forEach(function (p) { md += p.d / n; mv += p.v / n; });
-    pts.forEach(function (p) { top += (p.d - md) * (p.v - mv); under += (p.d - md) * (p.d - md); });
-    var rate = top / under;
+    // trend: 1RM = a + b * ln(1 + days / c), a curve that rises fast and then slows down. Every c from
+    // 0.5 to 60 days is tried; for each, a and b come from least squares, and the closest curve is kept.
+    var n = pts.length, d0 = pts[0].d, best = null;
+    for (var c = 0.5; c <= 60; c += 0.1) {
+      var t = pts.map(function (p) { return Math.log(1 + (p.d - d0) / c); }), mt = 0, mv = 0, top = 0, under = 0, err = 0;
+      pts.forEach(function (p, i) { mt += t[i] / n; mv += p.v / n; });
+      pts.forEach(function (p, i) { top += (t[i] - mt) * (p.v - mv); under += (t[i] - mt) * (t[i] - mt); });
+      var b = top / under, a = mv - b * mt;
+      pts.forEach(function (p, i) { err += Math.pow(p.v - a - b * t[i], 2); });
+      if (!best || err < best.err) best = { a: a, b: b, c: c, err: err };
+    }
     return {
       pts: pts,
-      last: pts[n - 1].d, rate: rate, trend: function (d) { return mv + rate * (d - md); },
+      last: pts[n - 1].d, trend: function (d) { return best.a + best.b * Math.log(1 + (d - d0) / best.c); },
       start: pts[0].d, end: day(rows[rows.length - 1].Date),
       inj: injured.length ? { from: day(injured[0].Date), to: day(injured[injured.length - 1].Date) } : null
     };
@@ -123,7 +129,7 @@
   var WIDE = { w: 640, x0: 44, x1: 628, top: 48, bot: 312, r: 5, cls: 'dg-wide rm' };
   var NARROW = { w: 320, x0: 36, x1: 312, top: 72, bot: 296, r: 4, cls: 'dg-narrow rm' };
   function graph(F, alt, G) {
-    var px0 = G.x0, px1 = G.x1, top = G.top, bot = G.bot, vmin = 65, vmax = 95, goal = 85, p = [];
+    var px0 = G.x0, px1 = G.x1, top = G.top, bot = G.bot, vmin = 65, vmax = 90, goal = 85, p = [];
     var x = function (d) { return px0 + (d - F.start) / (F.end - F.start) * (px1 - px0); };
     var y = function (v) { return bot - (v - vmin) / (vmax - vmin) * (bot - top); };
     // legend
@@ -145,7 +151,7 @@
     }
     if (F.inj) {
       p.push(L(ix, top, ix, bot, 'line-red', FB.red2));
-      p.push(T((ix + px1) / 2, y(75) - 4, 'Wrist injury,', 'sb', 'middle'), T((ix + px1) / 2, y(75) + 15, 'no benching', '', 'middle'));
+      p.push(T((ix + px1) / 2, y(72) - 4, 'Wrist injury,', 'sb', 'middle'), T((ix + px1) / 2, y(72) + 15, 'no benching', '', 'middle'));
     }
     // goal line
     p.push(L(px0, y(goal), px1, y(goal), 'line dash', FB.line + ' stroke-dasharray="6 5"'));
@@ -163,11 +169,16 @@
     }
     p.push(L(px0, bot, px1, bot, 'line', FB.line));
     // trend: solid through the logged points, dashed where it is only a projection
-    p.push(L(px0, y(F.trend(F.start)), x(F.last), y(F.trend(F.last)), 'line-blue', FB.blue));
-    p.push(L(x(F.last), y(F.trend(F.last)), px1, y(F.trend(F.end)), 'line-blue dash', FB.blue + ' stroke-dasharray="6 5"'));
-    var endV = F.trend(F.end).toFixed(1);
+    var curve = function (from, to) {
+      var s = '';
+      for (var d = from; d <= to; d++) s += (s ? ' L' : 'M') + f(x(d)) + ',' + f(y(F.trend(d)));
+      return '<path d="' + s + '" class="line-blue';
+    };
+    p.push(curve(F.start, F.last) + '"' + FB.blue + '/>');
+    p.push(curve(F.last, F.end) + ' dash"' + FB.blue + ' stroke-dasharray="6 5"/>');
+    var endV = 'about ' + Math.round(F.trend(F.end));   // no decimals: it is only a projection
     p.push('<g class="rm-pt" data-tip="18 Dec: projected, not lifted" data-est="' + endV + '">' + C(px1, y(F.trend(F.end)), 5, 'pt-proj', FB.proj) + '</g>');
-    p.push(T(px1 + 4, y(F.trend(F.end)) - 13, endV, 'sb', 'end'));
+    p.push(T(px1 + 2, y(F.trend(F.end)) + 25, endV, 'sb', 'end'));
     // the line and its points
     p.push('<path d="' + F.pts.map(function (pt, i) { return (i ? 'L' : 'M') + f(x(pt.d)) + ',' + f(y(pt.v)); }).join(' ') +
       '" class="line"' + FB.line + ' stroke-linejoin="round"/>');
@@ -177,7 +188,7 @@
         (pt.tested ? C(px, py, 6, 'pt-filled', FB.filled) : C(px, py, G.r, 'pt-est', FB.est)) + '</g>');
       // only the first and last points get a number; the table has the rest
       if (i === 0) p.push(T(px + 12, py + 9, pt.est, 'sb'));
-      else if (i === F.pts.length - 1) p.push(T(F.inj ? Math.max(px + 11, x(F.inj.from) + 8) : px + 11, py + 6, pt.est, 'sb'));
+      else if (i === F.pts.length - 1) p.push(T(px + 6, py - 11, pt.est, 'sb', 'end'));
     });
     return svg(G.w, bot + 32, alt, p, G.cls);
   }
