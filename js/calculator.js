@@ -15,7 +15,9 @@
     return reps <= 1 ? weight : weight * (1 + reps / 30);
   }
 
-  /* The set to do next. kind: 'add', 'rep', 'repeat' or 'lower'. */
+  /* The set to do next. kind: 'add', 'jump', 'rep', 'repeat' or 'lower'.
+     Close to the target, it follows the guide's rule: add reps, then one small step of weight.
+     Far from it, small steps would take months, so the weight comes from the estimated max instead. */
   function nextSet(weight, reps, rpe, target, unit) {
     var u = UNITS[unit];
     var left = 10 - rpe;
@@ -24,23 +26,33 @@
     /* The guide says to add 2-10%, usually 2.5 kg. */
     var up = u.step * Math.max(1, Math.ceil(weight * 0.02 / u.step));
     var bigJump = up > weight * 0.1;
+    /* Above 10 reps the max is a rough guess, so plan for a little more to spare. */
+    var spare = Math.max(0, toFailure - 10) / 5;
 
-    /* Reps at a new weight: what the estimate allows with one rep left, up to the target. */
     function reach(newWeight) { return 30 * (max / newWeight - 1); }
+    /* Reps at a new weight: what the estimate allows with one rep left, up to the target. */
     function at(newWeight) {
       return Math.max(1, Math.min(target, Math.floor(reach(newWeight) - 1 + 1e-9)));
+    }
+    /* The weight that allows the target reps with this many left, rounded down. */
+    function fit(repsLeft) {
+      return Math.floor(max / (1 + (target + repsLeft + spare) / 30) / u.step + 1e-9) * u.step;
     }
     function result(kind, w, r) { return { kind: kind, weight: w, reps: r }; }
 
     if (reps < target) {
       var short = target - toFailure;
       if (left < 1 || short >= 2) {
-        var down = (short >= 3 || reach(weight - up) < 2) && up * 2 <= weight * 0.1 ? up * 2 : up;
-        if (weight - down < u.min) return result('repeat', weight, reps);
-        return result('lower', weight - down, at(weight - down));
+        if (weight - up < u.min) return result('repeat', weight, reps);
+        /* The further off the target, the more comes off: one step, then two, then straight to what fits. */
+        var most = short > 3 ? weight : up * (short > 2 || reach(weight - up) < 2 ? 2 : 1);
+        var down = Math.max(u.min, Math.min(weight - up, Math.max(fit(1), weight - most)));
+        return result('lower', down, at(down));
       }
       return result('rep', weight, Math.min(target, reps + Math.max(1, Math.floor(left) - 1)));
     }
+    var fitting = fit(2);
+    if (fitting >= weight + 2 * up) return result(fitting > weight * 1.1 ? 'jump' : 'add', fitting, target);
     var passed = reps >= target + 2 || (reps === target + 1 && left >= 1 && !bigJump);
     var easy = left >= 3 && !bigJump;
     if ((passed || easy) && reach(weight + up) >= 2) return result('add', weight + up, at(weight + up));
@@ -79,6 +91,10 @@
 
   function why(next, d) {
     var w = fmt(d.weight) + ' ' + unit;
+    if (next.kind === 'jump') {
+      return 'That was well past your target of ' + d.target + ', so this comes from your estimated max, with 2 or more reps to spare. ' +
+        'It’s a big jump: work up to it in your warm-up sets, and go lighter if the first set feels harder than planned.';
+    }
     if (next.kind === 'add') {
       return (d.reps > d.target
         ? 'You passed your target of ' + d.target + ', so it’s time to add weight.'
@@ -86,7 +102,9 @@
         (next.reps < d.target ? ' Work back up to ' + d.target + ' reps at the new weight.' : '');
     }
     if (next.kind === 'lower') {
-      return 'That was too heavy for a target of ' + repsText(d.target) + '. Drop the weight a little' + (next.reps < d.target ? ' and build back up to ' + d.target : '') + '.';
+      return 'That was too heavy for a target of ' + repsText(d.target) + '. ' + (next.reps < d.target
+        ? 'Drop the weight and build back up to ' + d.target + '.'
+        : 'You should be able to reach it at this weight.');
     }
     if (next.kind === 'repeat') {
       return 'That set was at or close to failure. Do it again at ' + w + ' until you finish with at least 1 rep left.';

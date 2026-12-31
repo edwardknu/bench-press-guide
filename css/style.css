@@ -951,6 +951,7 @@ html.zoom-open { overflow: hidden; }
   touch-action: pan-y;
 }
 .calc-slider:active { cursor: grabbing; }
+.calc-slider:focus-visible { outline-offset: -3px; }   /* keeps the ring off the numbers */
 .calc-slider::-webkit-slider-runnable-track { height: 48px; background: none; }
 .calc-slider::-moz-range-track { height: 48px; background: none; }
 .calc-slider::-webkit-slider-thumb {
