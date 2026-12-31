@@ -1,0 +1,166 @@
+/* Bench calculator (calculator.html).
+   Estimated max: Epley, weight x (1 + reps / 30), counting the reps you had left (10 - RPE).
+   Next session: the guide's own rules, from 1.4 Progression and 2 Bench Press.
+   Nothing is saved or sent anywhere. */
+(function () {
+  'use strict';
+
+  var UNITS = {
+    kg: { step: 2.5, min: 10, max: 300, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25] },
+    lb: { step: 5, min: 20, max: 660, bar: 45, plates: [45, 35, 25, 10, 5, 2.5] }
+  };
+
+  /* Epley. One rep to failure is the max itself. */
+  function epley(weight, reps) {
+    return reps <= 1 ? weight : weight * (1 + reps / 30);
+  }
+
+  /* The set to do next. kind: 'add', 'rep', 'repeat' or 'lower'. */
+  function nextSet(weight, reps, rpe, target, unit) {
+    var u = UNITS[unit];
+    var left = 10 - rpe;
+    var toFailure = reps + left;
+    var max = epley(weight, toFailure);
+    /* The guide says to add 2-10%, usually 2.5 kg. */
+    var up = u.step * Math.max(1, Math.ceil(weight * 0.02 / u.step));
+    var bigJump = up > weight * 0.1;
+
+    /* Reps at a new weight: what the estimate allows with one rep left, up to the target. */
+    function reach(newWeight) { return 30 * (max / newWeight - 1); }
+    function at(newWeight) {
+      return Math.max(1, Math.min(target, Math.floor(reach(newWeight) - 1 + 1e-9)));
+    }
+    function result(kind, w, r) { return { kind: kind, weight: w, reps: r }; }
+
+    if (reps < target) {
+      var short = target - toFailure;
+      if (left < 1 || short >= 2) {
+        var down = (short >= 3 || reach(weight - up) < 2) && up * 2 <= weight * 0.1 ? up * 2 : up;
+        if (weight - down < u.min) return result('repeat', weight, reps);
+        return result('lower', weight - down, at(weight - down));
+      }
+      return result('rep', weight, Math.min(target, reps + Math.max(1, Math.floor(left) - 1)));
+    }
+    var passed = reps >= target + 2 || (reps === target + 1 && left >= 1 && !bigJump);
+    var easy = left >= 3 && !bigJump;
+    if ((passed || easy) && reach(weight + up) >= 2) return result('add', weight + up, at(weight + up));
+    if (left < 1) return result('repeat', weight, reps);
+    return result('rep', weight, reps + 1);
+  }
+
+  /* Plates for each side of the bar, or null if the weight can't be loaded exactly. */
+  function platesFor(weight, unit) {
+    var u = UNITS[unit];
+    var side = (weight - u.bar) / 2;
+    if (side < 0) return null;
+    var out = [];
+    u.plates.forEach(function (p) {
+      while (side >= p - 1e-9) { out.push(p); side -= p; }
+    });
+    return side > 1e-9 ? null : out;
+  }
+
+  if (typeof module !== 'undefined') {
+    module.exports = { epley: epley, nextSet: nextSet, platesFor: platesFor };
+    return;
+  }
+
+  var form = document.getElementById('calc');
+  if (!form) return;
+  var el = function (id) { return document.getElementById(id); };
+  var weightInput = el('calc-weight');
+  var unit = 'kg';
+
+  function fmt(n) { return String(Math.round(n * 100) / 100); }
+  function repsText(n) { return n + (n === 1 ? ' rep' : ' reps'); }
+
+  function why(next, d) {
+    var w = fmt(d.weight) + ' ' + unit;
+    if (next.kind === 'add') {
+      return (d.reps > d.target
+        ? 'You passed your target of ' + d.target + ', so it’s time to add weight.'
+        : 'You hit your target with ' + fmt(10 - d.rpe) + ' reps left, so the weight is too light.') +
+        (next.reps < d.target ? ' Work back up to ' + d.target + ' reps at the new weight.' : '');
+    }
+    if (next.kind === 'lower') {
+      return 'That was too heavy for a target of ' + repsText(d.target) + '. Drop the weight a little' + (next.reps < d.target ? ' and build back up to ' + d.target : '') + '.';
+    }
+    if (next.kind === 'repeat') {
+      return 'That set was at or close to failure. Do it again at ' + w + ' until you finish with at least 1 rep left.';
+    }
+    if (d.reps > d.target) return 'You passed your target, but the next jump in weight is big for you. Get another rep first.';
+    return (d.reps < d.target
+      ? 'Keep the weight and add reps until you pass your target of ' + d.target + '.'
+      : 'You hit your target. Keep adding reps, then add weight once you pass it.') +
+      (10 - d.rpe < 2 ? ' If it feels like you’d fail, stop at ' + d.reps + ' again.' : '');
+  }
+
+  function drawBar(weight) {
+    var plates = platesFor(weight, unit);
+    var fig = el('calc-bar');
+    fig.hidden = !plates;
+    if (!plates) return;
+    var svg = '<line x1="8" y1="50" x2="312" y2="50" class="line-ink"/>';
+    var x = 62;   /* inner edge of the left sleeve, drawn outwards and mirrored */
+    svg += '<rect x="' + x + '" y="42" width="5" height="16" class="ink"/><rect x="' + (315 - x - 2) + '" y="42" width="5" height="16" class="ink"/>';
+    /* long stacks get thinner plates so they stay on the bar */
+    var thin = Math.min(1, 50 / (plates.length * 11));
+    plates.forEach(function (p) {
+      var i = UNITS[unit].plates.indexOf(p);
+      var big = p >= (unit === 'kg' ? 10 : 25);
+      var small = p < 5;
+      var h = big ? 88 : small ? 34 : 50;
+      var w = (small ? 7 : 10) * thin;
+      x -= w + 1;
+      [x, 320 - x - w].forEach(function (left) {
+        svg += '<rect x="' + left + '" y="' + (50 - h / 2) + '" width="' + w + '" height="' + h + '" class="plate ' + unit + '-' + i + '"/>';
+      });
+    });
+    el('calc-bar-svg').innerHTML = svg;
+    el('calc-bar-text').textContent = plates.length
+      ? 'Each side of a ' + UNITS[unit].bar + ' ' + unit + ' bar: ' + plates.map(fmt).join(' + ') + ' ' + unit
+      : 'Just the ' + UNITS[unit].bar + ' ' + unit + ' bar, no plates';
+  }
+
+  function update() {
+    var u = UNITS[unit];
+    var weight = parseFloat(weightInput.value.replace(',', '.'));
+    var ok = weight >= u.min && weight <= u.max;
+    el('calc-error').hidden = ok;
+    el('calc-error').textContent = ok ? '' : 'Enter a weight from ' + u.min + ' to ' + u.max + ' ' + unit + '.';
+    weightInput.setAttribute('aria-invalid', String(!ok));
+    el('calc-result').hidden = !ok;
+    if (!ok) return;
+
+    var d = { weight: weight, reps: +el('calc-reps').value, rpe: +el('calc-rpe').value, target: +el('calc-target').value };
+    var toFailure = d.reps + 10 - d.rpe;
+    el('calc-max').textContent = epley(weight, toFailure).toFixed(1) + ' ' + unit;
+    var note = d.rpe === 10
+      ? 'You had no reps left, so this is the plain Epley formula, like in my case study.'
+      : 'This counts the ' + (10 - d.rpe === 1 ? 'rep' : 'reps') + ' you had left. The plain Epley formula, which my case study uses, gives ' + epley(weight, d.reps).toFixed(1) + ' ' + unit + '.';
+    if (d.reps === 1 && d.rpe === 10) note = 'A single with no reps left is your max.';
+    if (toFailure > 10) note += ' It’s a rough estimate, because you could have done more than 10 reps.';
+    el('calc-max-note').textContent = note;
+
+    var next = nextSet(weight, d.reps, d.rpe, d.target, unit);
+    el('calc-next').textContent = fmt(next.weight) + ' ' + unit + ' × ' + next.reps;
+    el('calc-next-note').textContent = why(next, d);
+    drawBar(next.weight);
+  }
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  form.addEventListener('input', update);
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'unit' && e.target.value !== unit) {
+      var weight = parseFloat(weightInput.value.replace(',', '.'));
+      unit = e.target.value;
+      if (weight) {
+        var step = UNITS[unit].step;
+        weightInput.value = fmt(Math.round(weight * (unit === 'lb' ? 2.20462 : 1 / 2.20462) / step) * step);
+      }
+    }
+    update();
+  });
+  form.hidden = false;   /* only shown when JavaScript works */
+  update();
+})();
