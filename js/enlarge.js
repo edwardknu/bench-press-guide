@@ -1,4 +1,4 @@
-/* "Enlarge" for every figure.
+/* "Enlarge" for every figure, except the animated rep (js/technique.js).
    Opens the figure full screen in a dialog, scaled to fit, with its caption underneath.
    - Opens from the Enlarge button (keyboard users) or a click/tap on the image or diagram itself.
      Links inside a figure still just follow the link.
@@ -8,7 +8,7 @@
    No libraries. If JavaScript is off, none of this appears. */
 (function () {
   'use strict';
-  var figs = document.querySelectorAll('main figure.fig');
+  var figs = document.querySelectorAll('main figure.fig:not(.fig--player)');
   if (!figs.length || typeof HTMLDialogElement !== 'function') return;
 
   var dlg = document.createElement('dialog');

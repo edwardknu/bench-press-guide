@@ -746,8 +746,20 @@ html.zoom-open { overflow: hidden; }
 .dg .dash { stroke-dasharray: 6 5; }
 /* Technique diagrams: the lifter */
 .dg .body { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
-.dg .arm { fill: none; stroke: var(--sec); stroke-width: 12; stroke-linecap: round; }
+.dg .arm { fill: none; stroke: var(--sec); stroke-width: 11; stroke-linecap: round; }
 .dg .leg { fill: none; stroke: var(--muted); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.dg .fore { fill: none; stroke: var(--muted); stroke-width: 9; stroke-linecap: round; }
+.dg .post { fill: none; stroke: var(--muted); stroke-width: 4; }
+.dg .plate-ring { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.fig--player .diagram svg { max-width: 40rem; cursor: pointer; }
+.player-step { min-height: 3.1em; margin: 0 0 0.5rem; font-family: var(--font-head); font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+.player-btn { border-color: var(--ink); }
+.player-btn[hidden], .player-btn .i-pause, .player-btn.is-playing .i-play { display: none; }
+.player-btn.is-playing .i-pause { display: inline; }
+.section-sources { margin-top: 1.5rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+@media (min-width: 600px) {
+  .player-step { min-height: 0; }
+}
 /* Diagrams with a phone version and a wide version (MLA citation on Sources, timeline on Case Study):
    the phone version under 600px, the wide one from 600px */
 .mla-wide, .dg-wide { display: none; }
