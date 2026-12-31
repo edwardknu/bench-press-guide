@@ -757,6 +757,8 @@ html.zoom-open { overflow: hidden; }
 .dg .pt-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
 .dg .pt-est { fill: var(--yellow); stroke: var(--ink); stroke-width: 1.5; }
 .dg .rm-pt.on circle { stroke-width: 4; }
+.dg .line-blue { fill: none; stroke: var(--blue); stroke-width: 2; }
+.dg .pt-proj { fill: var(--paper); stroke: var(--blue); stroke-width: 2; }
 .dg .line-red { fill: none; stroke: var(--red); stroke-width: 2; }
 .dg .fill-red { fill: var(--red); }
 .rm-tip {                 /* the set behind a point on the 1RM graph */

@@ -5,6 +5,8 @@
    - Each row is the heaviest set of one session. Its "Est. 1RM (kg)" is a yellow point on the graph.
    - A row with no weight is an injury note. Rows like that in a row become one line in the table,
      and the injury period on the graph runs from the first to the last one.
+   - The trend line is worked out from all the points and carried on to the last date in the file.
+     If the log changes, update the numbers in the text under Fig. 2 as well.
    The tested starting 1RM isn't in the log, so it is set in BASELINE below.
    Fig. 1 (the timeline) is a fixed drawing in case-study.html.
    The file is loaded with fetch(), which works on the live site and a local server
@@ -60,7 +62,8 @@
      light-mode fallbacks in case css/style.css doesn't load) ---------- */
   var FB = {
     ink: ' fill="#16181b"', muted: ' fill="#575d65"', red: ' fill="#c4312a"', paper2: ' fill="#e5e7e8"',
-    est: ' fill="#e2b322" stroke="#16181b" stroke-width="1.5"', red2: ' fill="none" stroke="#c4312a" stroke-width="2"',
+    est: ' fill="#e2b322" stroke="#16181b" stroke-width="1.5"', blue: ' fill="none" stroke="#2451a6" stroke-width="2"', proj: ' fill="#f3f4f4" stroke="#2451a6" stroke-width="2"',
+    red2: ' fill="none" stroke="#c4312a" stroke-width="2"',
     line: ' fill="none" stroke="#16181b" stroke-width="1.5"', thick: ' fill="none" stroke="#16181b" stroke-width="3"',
     grid: ' fill="none" stroke="#16181b" stroke-opacity=".16" stroke-width="1"',
     filled: ' fill="#16181b" stroke="#f3f4f4" stroke-width="1.5"'
@@ -102,8 +105,14 @@
     });
     pts.unshift({ d: day(BASELINE.date), v: BASELINE.v, tested: true, tip: short(BASELINE.date) + ': tested 1RM', est: String(BASELINE.v) });
     var injured = rows.filter(function (r) { return r['Weight (kg)'] === ''; });
+    // trend: the straight line closest to all the points (least squares)
+    var n = pts.length, md = 0, mv = 0, top = 0, under = 0;
+    pts.forEach(function (p) { md += p.d / n; mv += p.v / n; });
+    pts.forEach(function (p) { top += (p.d - md) * (p.v - mv); under += (p.d - md) * (p.d - md); });
+    var rate = top / under;
     return {
       pts: pts,
+      last: pts[n - 1].d, rate: rate, trend: function (d) { return mv + rate * (d - md); },
       start: pts[0].d, end: day(rows[rows.length - 1].Date),
       inj: injured.length ? { from: day(injured[0].Date), to: day(injured[injured.length - 1].Date) } : null
     };
@@ -111,16 +120,19 @@
 
   /* ---------- Fig. 2: 1RM graph ---------- */
   // Two versions, like Fig. 1: a wide one, and a narrow one for phones (css/style.css shows the right one).
-  var WIDE = { w: 640, x0: 44, x1: 628, top: 48, bot: 288, r: 5, cls: 'dg-wide rm' };
-  var NARROW = { w: 320, x0: 36, x1: 312, top: 48, bot: 248, r: 4, cls: 'dg-narrow rm' };
+  var WIDE = { w: 640, x0: 44, x1: 628, top: 48, bot: 312, r: 5, cls: 'dg-wide rm' };
+  var NARROW = { w: 320, x0: 36, x1: 312, top: 72, bot: 296, r: 4, cls: 'dg-narrow rm' };
   function graph(F, alt, G) {
-    var px0 = G.x0, px1 = G.x1, top = G.top, bot = G.bot, vmin = 65, vmax = 90, goal = 85, p = [];
+    var px0 = G.x0, px1 = G.x1, top = G.top, bot = G.bot, vmin = 65, vmax = 95, goal = 85, p = [];
     var x = function (d) { return px0 + (d - F.start) / (F.end - F.start) * (px1 - px0); };
     var y = function (v) { return bot - (v - vmin) / (vmax - vmin) * (bot - top); };
     // legend
     p.push(T(0, 21, '1RM (kg)', 'm'));
-    p.push(C(px1 - 184, 16, 6, 'pt-filled', FB.filled), T(px1 - 173, 21, 'Tested', ''));
-    p.push(C(px1 - 94, 16, 5, 'pt-est', FB.est), T(px1 - 83, 21, 'Estimated', ''));
+    var wide = G === WIDE, kx = px1 - (wide ? 396 : 184), k2 = wide ? px1 - 200 : kx - 12, ky = wide ? 16 : 40;
+    p.push(C(kx, 16, 6, 'pt-filled', FB.filled), T(kx + 11, 21, 'Tested', ''));
+    p.push(C(kx + 90, 16, 5, 'pt-est', FB.est), T(kx + 101, 21, 'Estimated', ''));
+    p.push(L(k2, ky, k2 + 18, ky, 'line-blue', FB.blue), T(k2 + 24, ky + 5, 'Trend', ''));
+    p.push(L(k2 + 85, ky, k2 + 107, ky, 'line-blue dash', FB.blue + ' stroke-dasharray="6 5"'), T(k2 + 113, ky + 5, 'Projected', ''));
     // injury: shaded, with a red line on the day of the fall (red dot in Fig. 1)
     if (F.inj) {
       var ix = x(F.inj.from);
@@ -150,6 +162,12 @@
       m = new Date(next * 864e5);
     }
     p.push(L(px0, bot, px1, bot, 'line', FB.line));
+    // trend: solid through the logged points, dashed where it is only a projection
+    p.push(L(px0, y(F.trend(F.start)), x(F.last), y(F.trend(F.last)), 'line-blue', FB.blue));
+    p.push(L(x(F.last), y(F.trend(F.last)), px1, y(F.trend(F.end)), 'line-blue dash', FB.blue + ' stroke-dasharray="6 5"'));
+    var endV = F.trend(F.end).toFixed(1);
+    p.push('<g class="rm-pt" data-tip="18 Dec: projected, not lifted" data-est="' + endV + '">' + C(px1, y(F.trend(F.end)), 5, 'pt-proj', FB.proj) + '</g>');
+    p.push(T(px1 + 4, y(F.trend(F.end)) - 13, endV, 'sb', 'end'));
     // the line and its points
     p.push('<path d="' + F.pts.map(function (pt, i) { return (i ? 'L' : 'M') + f(x(pt.d)) + ',' + f(y(pt.v)); }).join(' ') +
       '" class="line"' + FB.line + ' stroke-linejoin="round"/>');
