@@ -71,6 +71,7 @@
   var weightInput = el('calc-weight');
   var repsInput = el('calc-reps');
   var targetInput = el('calc-target');
+  var slider = el('calc-rpe');
   var unit = 'kg';
 
   function fmt(n) { return String(Math.round(n * 100) / 100); }
@@ -140,7 +141,7 @@
     var ok = weight >= u.min && weight <= u.max;
 
     /* Every field starts empty. The max needs weight, reps and reps left; the next session also needs a target. */
-    var d = { weight: weight, reps: readReps(repsInput), rpe: +el('calc-rpe').value, target: readReps(targetInput) };
+    var d = { weight: weight, reps: readReps(repsInput), rpe: slider.hasAttribute('data-unset') ? 0 : +slider.value, target: readReps(targetInput) };
     var errors = [];
     function check(input, bad, message) {
       if (bad) errors.push(message);
@@ -163,7 +164,7 @@
     }
     if (!hasSet || !d.target) {
       el('calc-next').textContent = '–';
-      el('calc-next-note').textContent = hasSet ? 'Choose your target reps to see this.' : 'The weight and reps to do next time.';
+      el('calc-next-note').textContent = hasSet ? 'Enter your target reps to see this.' : 'The weight and reps to do next time.';
       el('calc-bar').hidden = true;
     }
     if (!hasSet) return;
@@ -182,6 +183,37 @@
     el('calc-next-note').textContent = why(next, d);
     drawBar(next.weight);
   }
+
+  /* The RPE slider starts unset: no handle and no rating until it is tapped, dragged or used with the keys. */
+  function rate() {
+    slider.removeAttribute('data-unset');
+    var left = 10 - slider.value;
+    var words = left === 0 ? 'no reps left'
+      : left === 0.5 ? 'maybe 1 rep left'
+      : left === 1 ? '1 rep left'
+      : left % 1 ? Math.floor(left) + ' or ' + Math.ceil(left) + ' reps left'
+      : left + ' reps left';
+    var text = 'RPE ' + slider.value + ', ' + words;
+    slider.setAttribute('aria-valuetext', text);
+    el('calc-rated').textContent = text;
+    el('calc-rated').classList.add('is-rated');
+  }
+  slider.addEventListener('input', rate);   /* runs before the form's own input handler */
+  slider.addEventListener('pointerup', function (e) {
+    /* A tap on the spot it already sits on sends no input event, and some phones ignore taps on the line. */
+    var box = slider.getBoundingClientRect();
+    var handle = 16;   /* same width as in style.css */
+    var at = (e.clientX - box.left - handle / 2) / (box.width - handle);
+    slider.value = 6 + 4 * Math.max(0, Math.min(1, at));
+    rate();
+    update(false);
+  });
+  slider.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    rate();
+    update(false);
+  });
 
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   form.addEventListener('input', function () { update(false); });
