@@ -755,27 +755,36 @@ html.zoom-open { overflow: hidden; }
 /* Case Study graph and timeline points */
 .dg .pt-filled { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
 .dg .pt-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.dg .pt-est { fill: var(--yellow); stroke: var(--ink); stroke-width: 1.5; }
+.dg .rm-pt.on circle { stroke-width: 4; }
+.dg .line-red { fill: none; stroke: var(--red); stroke-width: 2; }
 .dg .fill-red { fill: var(--red); }
+.rm-tip {                 /* the set behind a point on the 1RM graph */
+  position: fixed;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.rm-tip strong, .rm-tip span { display: block; }
 .diagram[data-loading] { min-height: 16rem; }   /* keeps the space while the CSV loads */
 .data-msg { color: var(--muted); font-size: 0.9375rem; }
 
-/* Case Study training log table: scrolls sideways inside its own box on narrow screens,
-   with the Date column staying visible */
+/* Case Study training log table: fits the text column; if it ever doesn't (large text on a small phone),
+   it scrolls sideways inside its own box with the Date column staying visible */
 .table-scroll {
   overflow-x: auto;
+  max-width: var(--measure);
   margin-top: 2rem;
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--rule);
 }
-/* The table may be wider than the text column: up to 46rem, but never wider than the space there is */
-.table-scroll { width: min(46rem, calc(100vw - 2 * var(--gutter) - 1rem)); max-width: none; }
-@media (max-width: 599px) { .table-scroll { width: auto; } }
-@media (min-width: 1024px) {
-  .table-scroll { width: min(46rem, calc(100vw - 2 * var(--gutter) - 17rem - 1rem)); }   /* minus the "On this page" column */
-}
 .table-scroll:focus-visible { outline: 3px solid var(--sec); outline-offset: 2px; }
-.log { width: 100%; min-width: 36rem; border-collapse: separate; border-spacing: 0; font-size: 0.9375rem; line-height: 1.4; }
-.log th, .log td { padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.log { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9375rem; line-height: 1.4; }
+.log th, .log td { padding: 0.5rem 0.25rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .log thead th {
   background: var(--paper-2);
   font-family: var(--font-head);
@@ -784,12 +793,22 @@ html.zoom-open { overflow: hidden; }
   vertical-align: bottom;
 }
 .log tbody th { font-weight: 700; white-space: nowrap; }
-.log th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: inset -1px 0 0 var(--rule); }
+.log th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); }
 .log thead th:first-child { z-index: 2; background: var(--paper-2); }
 .log .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.log .src { min-width: 9.5rem; }
-.log .notes { min-width: 10rem; }
-.log tr.injury td, .log tr.injury th { color: var(--muted); }
+.log th:first-child { padding-left: 0.5rem; }
+.log th:last-child, .log .num:last-child { padding-right: 0.75rem; }
+.log thead th:not(:first-child) { text-align: right; }
+.log td.num:last-child { font-weight: 700; }
+.log .pad { visibility: hidden; }
+.log tr.has-note th, .log tr.has-note td { border-bottom: 0; padding-bottom: 0; }
+.log tr.note td { padding: 0 0.5rem 0.5rem; color: var(--muted); }
+.log tr.injury th, .log tr.injury td { background: var(--paper-2); border-bottom: 0; }
+.log tr.injury th { box-shadow: inset 3px 0 0 var(--red); }
+.log tr.injury td { padding-left: 0.75rem; }
+@media (min-width: 600px) {
+  .log th, .log td { padding-left: 0.625rem; padding-right: 0.625rem; }
+}
 .table-cap {
   max-width: var(--measure);
   margin: 0.625rem 0 0;

@@ -20,11 +20,10 @@
   <link rel="icon" href="data:,">
   <!-- Heading font (Archivo), stored in fonts/. The extra-bold wide style is used by the site name and page title. -->
   <link rel="preload" href="/fonts/archivo-extrabold-expanded.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=17">
+  <link rel="stylesheet" href="/css/style.css?v=18">
   <script src="/js/theme.js?v=17" defer></script>
   <script src="/js/enlarge.js?v=17" defer></script>
-  <!-- Training log hidden for now, so its script isn't loaded:
-  <script src="/js/case-study.js?v=17" defer></script> -->
+  <script src="/js/case-study.js?v=18" defer></script>
 </head>
 <body id="top" data-section="case">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -61,7 +60,7 @@
           <ul>
             <li><a href="#goal-and-timeline">Goal and timeline</a></li>
             <li><a href="#wrist-injury">Wrist injury</a></li>
-            <!-- <li><a href="#training-log">Training log</a></li>  (hidden for now, see TRAINING LOG below) -->
+            <li><a href="#training-log">Training log</a></li>
             <li><a href="#result">Result</a></li>
           </ul>
         </nav>
@@ -70,8 +69,7 @@
           <h2 id="goal-and-timeline-h">Goal and timeline</h2>
           <p>My goal was to increase my bench press one-rep max (1RM) from 70 kg to 85 kg between September 18 and December 18, 2026. I tested my initial 1RM with a spotter, then estimated it every two weeks using the Epley formula, which estimates your 1RM from a set of 10 reps or fewer. I planned to bench twice a week at first, and three times per week from around November 10.</p>
           <figure class="fig">
-            <!-- Built diagram (inline SVG). A fixed copy of the finished timeline. When the training log is turned
-                 back on, js/case-study.js redraws it from the CSV files in data/. -->
+            <!-- Built diagram (inline SVG). A fixed drawing of the finished timeline. -->
             <div class="diagram" id="timeline" data-alt="Timeline from September 18 to December 18 showing the baseline test, three 1RM checks, and a shaded injury period from November 9 up to the final test on December 18, which was not done.">
               <svg class="dg dg-narrow" viewBox="0 0 320 416.7" role="img" aria-label="Timeline from September 18 to December 18 showing the baseline test, three 1RM checks, and a shaded injury period from November 9 up to the final test on December 18, which was not done.">
               <rect x="18" y="206.4" width="290" height="144.3" class="fill-2" fill="#e5e7e8"/>
@@ -141,45 +139,40 @@
         </section>
         <section id="wrist-injury" aria-labelledby="wrist-injury-h">
           <h2 id="wrist-injury-h">Wrist injury</h2>
-          <p>In early November, I fell and landed on my wrist. As of December 31, it is still injured and I haven't bench pressed since the fall. That meant no more 1RM checks and no final test.</p>
+          <p>On November 9, I fell and landed on my wrist. As of December 31, it is still injured and I haven't bench pressed since the fall. That meant no more 1RM checks and no final test.</p>
           <h3 id="training-around-the-injury">Training around the injury</h3>
           <p>I kept training, but I replaced my chest exercises. The pec deck, a chest fly machine, took the place of the bench press, and low-to-high flies took the place of the incline press.</p>
           <p>This is what I did, not advice. If you get injured, ask a doctor what you can safely train.</p>
         </section>
-        <!-- TRAINING LOG: hidden until the CSV files are added. To turn it back on:
-             1. delete the <template id="training-log-hidden"> line and its closing </template> line below,
-             2. un-comment the "Training log" link in "On this page" and the js/case-study.js script line in <head>,
-             3. remove "data/" from .gitignore so the CSV files are published. -->
-        <template id="training-log-hidden">
         <section id="training-log" aria-labelledby="training-log-h">
           <h2 id="training-log-h">Training log</h2>
+          <p>The log shows my heaviest set from each bench press session up to the injury. My estimated 1RM went from 72.9 kg on September 22 to 81.7 kg on November 5.</p>
           <figure class="fig">
-            <!-- Built graph (inline SVG), drawn by js/case-study.js from data/1rm-checks.csv. -->
-            <div class="diagram" id="rm-graph" data-loading data-alt="Line chart of my bench press 1RM rising from 70 kg in September to an estimated 81.7 kg in early November, with a gap after a wrist injury in November and a dashed goal line at 85 kg.">
-              <noscript><p class="data-msg">This graph is built from <a href="/data/1rm-checks.csv">data/1rm-checks.csv</a> and needs JavaScript.</p></noscript>
+            <!-- Built graph (inline SVG), drawn by js/case-study.js from data/session-log.csv. -->
+            <div class="diagram" id="rm-graph" data-loading data-alt="Line chart of my bench press 1RM, from a tested 70 kg on September 18 to an estimated 81.7 kg on November 5, with small ups and downs in between. No points follow the wrist injury on November 9. A dashed line marks the goal of 85 kg.">
+              <noscript><p class="data-msg">This graph is built from <a href="/data/session-log.csv">data/session-log.csv</a> and needs JavaScript.</p></noscript>
             </div>
-            <figcaption><span class="fig-no">Fig. 2</span>My bench press 1RM over time. Filled points were tested; hollow points were estimated with the Epley formula. Graph created for this site from my training log.</figcaption>
+            <figcaption><span class="fig-no">Fig. 2</span>My bench press 1RM over time. The solid point was tested; each yellow point is an estimate from one session, using the Epley formula. Graph created for this site from my training log.</figcaption>
           </figure>
           <!-- The table rows are filled in by js/case-study.js from data/session-log.csv. Edit that file to update the log. -->
           <div class="table-scroll" role="region" aria-labelledby="log-cap" tabindex="0">
             <table class="log">
               <caption class="visually-hidden">My bench press training log. Each row is my heaviest set of that session. Est. 1RM uses the Epley formula.</caption>
               <thead>
-                <tr><th scope="col">Date</th><th scope="col">Weight (kg)</th><th scope="col">Reps</th><th scope="col">RPE</th><th scope="col">RIR</th><th scope="col">Est. 1RM (kg)</th><th scope="col">Source</th><th scope="col">Notes</th></tr>
+                <tr><th scope="col">Date (2026)</th><th scope="col">Weight (kg)</th><th scope="col">Reps</th><th scope="col">RPE</th><th scope="col">RIR</th><th scope="col">Est. 1RM (kg)</th></tr>
               </thead>
               <tbody id="log-body">
-                <tr><td colspan="8" class="data-msg">Loading the training log…</td></tr>
+                <tr><td colspan="6" class="data-msg">Loading the training log…</td></tr>
               </tbody>
             </table>
           </div>
           <p class="table-cap" id="log-cap"><span class="fig-no">Table 1</span>My bench press training log. Each row is my heaviest set of that session. Est. 1RM uses the Epley formula.</p>
           <noscript><p class="data-msg">This table is built from <a href="/data/session-log.csv">data/session-log.csv</a> and needs JavaScript.</p></noscript>
         </section>
-        </template>
         <section id="result" aria-labelledby="result-h">
           <h2 id="result-h">Result</h2>
           <p>I never tested a final 1RM, so I can't say whether I would have reached 85 kg. The three months I had set aside are over, and this case study ends here.</p>
-          <p>Before the injury, my best set was 70 kg for 5 reps at RPE 8. The Epley formula turns that into an estimated 1RM of 81.7 kg: <span style="white-space:nowrap">70 × (1 + 5 ÷ 30)</span>. My tested 1RM on September 18 was 70 kg, so the estimate is 11.7 kg higher, out of the 15 kg I was aiming for. It is still an estimate, not a weight I have lifted.</p>
+          <p>My best set was 70 kg for 5 reps at RPE 8, on November 5. I had done the same set two weeks earlier at RPE 9, so it was also getting easier. The Epley formula turns that into an estimated 1RM of 81.7 kg: <span style="white-space:nowrap">70 × (1 + 5 ÷ 30)</span>. My tested 1RM on September 18 was 70 kg, so the estimate is 11.7 kg higher, out of the 15 kg I was aiming for. It is still an estimate, not a weight I have lifted.</p>
         </section>
         <nav class="pager" aria-label="Previous and next pages">
         <a class="prev" href="/bench-press"><span class="pager-dir mono">← Previous</span><span class="pager-title">Applying It to the Bench Press</span></a>
