@@ -139,27 +139,26 @@
     el('calc-next').classList.toggle('is-empty', !(hasSet && d.target));
     if (!hasSet) {
       el('calc-max').textContent = '–';
-      el('calc-max-note').textContent = 'Fill in your weight, reps and RPE.';
+      el('calc-max-note').textContent = 'The most you could probably lift once.';
     }
     if (!hasSet || !d.target) {
       el('calc-next').textContent = '–';
-      el('calc-next-note').textContent = hasSet ? 'Choose your target reps.' : 'Fill in your set and target reps.';
+      el('calc-next-note').textContent = hasSet ? 'Choose your target reps to see this.' : 'The weight and reps to do next time.';
       el('calc-bar').hidden = true;
     }
     if (!hasSet) return;
 
     var toFailure = d.reps + 10 - d.rpe;
     el('calc-max').textContent = epley(weight, toFailure).toFixed(1) + ' ' + unit;
-    var note = d.rpe === 10
-      ? 'You had no reps left, so this is the plain Epley formula, like in my case study.'
-      : 'This counts the ' + (10 - d.rpe === 1 ? 'rep' : 'reps') + ' you had left. The plain Epley formula, which my case study uses, gives ' + epley(weight, d.reps).toFixed(1) + ' ' + unit + '.';
-    if (d.reps === 1 && d.rpe === 10) note = 'A single with no reps left is your max.';
-    if (toFailure > 10) note += ' It’s a rough estimate, because you could have done more than 10 reps.';
+    var note = d.reps === 1 && d.rpe === 10
+      ? 'You did 1 rep with none left, so this is your max.'
+      : 'The most you could probably lift once. Don’t test it without a spotter.';
+    if (toFailure > 10) note += ' This one is rough, because the formula works best up to 10 reps.';
     el('calc-max-note').textContent = note;
 
     if (!d.target) return;
     var next = nextSet(weight, d.reps, d.rpe, d.target, unit);
-    el('calc-next').textContent = fmt(next.weight) + ' ' + unit + ' × ' + next.reps;
+    el('calc-next').textContent = fmt(next.weight) + '\u00a0' + unit + ' ×\u00a0' + repsText(next.reps).replace(' ', '\u00a0');
     el('calc-next-note').textContent = why(next, d);
     drawBar(next.weight);
   }

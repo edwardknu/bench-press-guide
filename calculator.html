@@ -52,7 +52,7 @@
         <p class="crumbs mono"><a href="/bench-press">Bench Press</a> / Calculator</p>
         <span class="sec-num">2.1</span>
         <h1>Bench calculator</h1>
-        <p class="lede">Enter a set you did, and see your estimated one-rep max (1RM) and what to lift next session. It follows the same rules as the rest of this guide.</p>
+        <p class="lede">Enter a set from your last bench session. You'll get an estimate of the most you could lift once, and the weight and reps to do next time.</p>
       </header>
       <div class="layout">
         <nav class="toc" aria-label="On this page">
@@ -66,13 +66,13 @@
         <article class="article">
         <section id="your-set" aria-labelledby="your-set-h">
           <h2 id="your-set-h">Your set</h2>
-          <p>If you did several sets at the same weight, enter the hardest one.</p>
+          <p>Did you do several sets at the same weight? Enter the hardest one.</p>
           <noscript><p class="data-msg">The calculator needs JavaScript. The formula and rules below work without it.</p></noscript>
           <form class="calc" id="calc" autocomplete="off" novalidate hidden>
             <div class="calc-fields">
               <div class="calc-field">
-                <label for="calc-weight">Weight</label>
-                <input id="calc-weight" type="text" inputmode="decimal" autocomplete="off" aria-describedby="calc-error">
+                <label for="calc-weight">Weight you lifted</label>
+                <input id="calc-weight" type="text" inputmode="decimal" autocomplete="off" aria-describedby="hint-weight calc-error">
               </div>
               <fieldset class="calc-field calc-units">
                 <legend>Unit</legend>
@@ -81,23 +81,26 @@
                   <label><input type="radio" name="unit" value="lb"><span>lb</span></label>
                 </div>
               </fieldset>
-              <div class="calc-field">
+              <p class="calc-hint calc-field--wide" id="hint-weight">Count the bar too. It's usually 20&nbsp;kg (45&nbsp;lb).</p>
+              <div class="calc-field calc-field--wide">
                 <label for="calc-reps">Reps you did</label>
                 <select id="calc-reps"><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
               </div>
-              <div class="calc-field">
-                <label for="calc-target">Target reps</label>
-                <select id="calc-target"><option value="">Choose</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+              <div class="calc-field calc-field--wide">
+                <label for="calc-rpe">Reps you had left</label>
+                <select id="calc-rpe" aria-describedby="hint-rpe"><option value="">Choose</option><option value="10">None (RPE 10)</option><option value="9.5">Maybe 1 (RPE 9.5)</option><option value="9">1 (RPE 9)</option><option value="8.5">1 or 2 (RPE 8.5)</option><option value="8">2 (RPE 8)</option><option value="7.5">2 or 3 (RPE 7.5)</option><option value="7">3 (RPE 7)</option><option value="6.5">3 or 4 (RPE 6.5)</option><option value="6">4 (RPE 6)</option></select>
+                <p class="calc-hint" id="hint-rpe">How many more you could have done before failing. Lifters rate this with RPE, which is explained in <a href="/science-effort">1.2</a>.</p>
               </div>
               <div class="calc-field calc-field--wide">
-                <label for="calc-rpe">RPE (reps you had left)</label>
-                <select id="calc-rpe"><option value="">Choose</option><option value="10">10 (none left)</option><option value="9.5">9.5 (maybe 1 left)</option><option value="9">9 (1 left)</option><option value="8.5">8.5 (1 or 2 left)</option><option value="8">8 (2 left)</option><option value="7.5">7.5 (2 or 3 left)</option><option value="7">7 (3 left)</option><option value="6.5">6.5 (3 or 4 left)</option><option value="6">6 (4 left)</option></select>
+                <label for="calc-target">Target reps</label>
+                <select id="calc-target" aria-describedby="hint-target"><option value="">Choose</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+                <p class="calc-hint" id="hint-target">How many reps you're aiming for in each set. If you don't have a plan yet, 5 works well for strength.</p>
               </div>
             </div>
             <p class="calc-error" id="calc-error" role="alert" hidden></p>
             <div class="calc-result" id="calc-result" aria-live="polite">
               <div class="calc-out">
-                <h3>Estimated 1RM</h3>
+                <h3>Estimated one-rep max</h3>
                 <p class="calc-num" id="calc-max"></p>
                 <p class="calc-note" id="calc-max-note"></p>
               </div>
@@ -112,13 +115,13 @@
               </div>
             </div>
           </form>
-          <p class="table-cap">New to RPE? <a href="/science-effort">Section 1.2</a> explains how to rate a set. What you type stays on your device.</p>
+          <p class="table-cap">What you type stays on your device.</p>
         </section>
         <section id="how-it-works" aria-labelledby="how-it-works-h">
           <h2 id="how-it-works-h">How it works</h2>
           <h3 id="your-max">Your estimated 1RM</h3>
-          <p>It uses the Epley formula: <span style="white-space:nowrap">weight × (1 + reps ÷ 30)</span>. The formula assumes you couldn't have done another rep, but most sets stop before that. So the calculator first adds the reps you had left, which is 10 minus your RPE <a class="cite" href="/sources#zourdos">(Zourdos et al.)</a>.</p>
-          <p>For example, 70 kg for 3 reps at RPE 9 counts as 4 reps: <span style="white-space:nowrap">70 × (1 + 4 ÷ 30) = 79.3 kg</span>. In <a href="/case-study">my case study</a> I used the formula without that step, which gives 77 kg for the same set.</p>
+          <p>It uses the Epley formula: <span style="white-space:nowrap">weight × (1 + reps ÷ 30)</span>. The formula assumes you couldn't have done another rep, but most sets stop before that. So the calculator first adds the reps you had left, which is also what RPE measures: RPE 9 means 1 left <a class="cite" href="/sources#zourdos">(Zourdos et al.)</a>.</p>
+          <p>For example, 70 kg for 3 reps with 1 left counts as 4 reps: <span style="white-space:nowrap">70 × (1 + 4 ÷ 30) = 79.3 kg</span>. In <a href="/case-study">my case study</a> I used the formula without that step, which gives 77 kg for the same set.</p>
           <h3 id="your-next-set">Your next session</h3>
           <p>This is <a href="/science-progression">the rule from 1.4</a>: build reps first, then add weight once you pass your target <a class="cite" href="/sources#acsm">(American College of Sports Medicine)</a>.</p>
           <ul>
@@ -131,7 +134,7 @@
         </section>
         <section id="limits" aria-labelledby="limits-h">
           <h2 id="limits-h">Where it can be wrong</h2>
-          <p>The estimate is only as good as your RPE. If a set was harder than you rated it, your real max is lower than the number shown. It also gets less reliable with more reps, so use a set you could do for 10 reps or fewer.</p>
+          <p>The estimate depends on how well you judge the reps you had left. If you really had fewer, your real max is lower than the number shown. It also gets less reliable with more reps, so use a set you could do for 10 reps or fewer.</p>
           <p>Don't load the bar to your estimate to see if it's right. If you want to test your max, warm up first and have a spotter. If something hurts, stop and get it checked instead of following the calculator.</p>
         </section>
         <nav class="pager" aria-label="Previous and next pages">
