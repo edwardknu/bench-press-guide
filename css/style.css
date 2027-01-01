@@ -1034,12 +1034,12 @@ html.zoom-open { overflow: hidden; }
   .calc-out + .calc-out { border-top: 0; border-left: 1px solid var(--rule); }
   .calc-bar { grid-column: 1 / -1; }
 }
-/* Plates in competition colours, heaviest first */
+/* Plates in competition colours, named by weight (kg-2-5 is 2.5 kg) */
 .dg .plate { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
-.dg .kg-0, .dg .kg-5 { fill: var(--red); }
-.dg .kg-1, .dg .lb-0 { fill: var(--blue); }
-.dg .kg-2, .dg .lb-1 { fill: var(--yellow); }
-.dg .kg-3, .dg .lb-2 { fill: var(--green); }
+.dg .kg-2-5 { fill: var(--red); }
+.dg .kg-20, .dg .lb-45 { fill: var(--blue); }
+.dg .kg-15, .dg .lb-35 { fill: var(--yellow); }
+.dg .kg-10, .dg .lb-25 { fill: var(--green); }
 
 /* Contents lists (Home + The Science) */
 .contents { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }

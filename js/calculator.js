@@ -6,7 +6,7 @@
   'use strict';
 
   var UNITS = {
-    kg: { step: 2.5, min: 10, max: 300, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25] },
+    kg: { step: 2.5, min: 10, max: 300, bar: 20, plates: [20, 15, 10, 5, 2.5, 1.25] },
     lb: { step: 5, min: 20, max: 660, bar: 45, plates: [45, 35, 25, 10, 5, 2.5] }
   };
 
@@ -136,14 +136,14 @@
     /* long stacks get thinner plates so they stay on the bar */
     var thin = Math.min(1, 50 / (plates.length * 11));
     plates.forEach(function (p, n) {
-      var i = UNITS[unit].plates.indexOf(p);
+      var colour = unit + '-' + String(p).replace('.', '-');   /* kg-20, kg-2-5: see style.css */
       var big = p >= (unit === 'kg' ? 10 : 25);
       var small = p < 5;
       var h = big ? 88 : small ? 34 : 50;
       var w = (small ? 7 : 10) * thin;
       x -= w + 1;
       [x, 320 - x - w].forEach(function (left, right) {
-        svg += '<rect x="' + left + '" y="' + (50 - h / 2) + '" width="' + w + '" height="' + h + '" class="plate ' + unit + '-' + i + (n < kept ? '' : right ? ' on-right' : ' on-left') + '"/>';
+        svg += '<rect x="' + left + '" y="' + (50 - h / 2) + '" width="' + w + '" height="' + h + '" class="plate ' + colour + (n < kept ? '' : right ? ' on-right' : ' on-left') + '"/>';
       });
     });
     el('calc-bar-svg').innerHTML = svg;
